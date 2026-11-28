@@ -8,6 +8,7 @@ Skills and output styles in this repo are copied from, or adapted from, the proj
 - Copyright (c) 2026 Matt Pocock
 - Used in: `grilling`, `grill-with-docs`, `domain-modeling`, `tdd`, `codebase-design`, `diagnosing-bugs`, `prototype`, `improve-codebase-architecture`, `retro`, `handoff`, `writing-for-agents`, `to-spec` (adapted), `to-tickets` (adapted), `learn` (renamed from `teach`)
 - Added at commit `5beb35b`: `wait-what`, `to-questionnaire`, `wizard`, `research` (copied), `wayfinder` (adapted: map and tickets are files, no issue tracker), and the two review axes plus the smell baseline in `review-loop` (adapted from `code-review`)
+- Synced at commit `2b7ab8c`: the bold-terms rule and example in `domain-modeling/GLOSSARY-FORMAT.md` (copied)
 - Synced at commit `7739eae`: the fresh-context line in `grilling`, `research`, `improve-codebase-architecture`, `codebase-design`; plus the idea from `implement-spec` at `a496f55` (a fresh implementer per ticket) in the `feature` route's delegate mode
 
 ## cursor/plugins, pstack
@@ -37,7 +38,7 @@ Skills and output styles in this repo are copied from, or adapted from, the proj
 - Source: https://github.com/JuliusBrussee/caveman, commit `010a8bb`, file `skills/caveman/SKILL.md`
 - Copyright (c) 2026 Julius Brussee
 - License: MIT for `skills/` (upstream `LICENSING.md`); the rest of that repo is not used
-- Used in: `output-styles/caveman.md` (adapted: always on as an output style, Boundaries extended to docs and PRs, punctuation fixes). The `caveman` and `caveman-commit` skills stay external.
+- Used in: `output-styles/caveman.md` (adapted: always on as an output style, Boundaries extended to docs and PRs, punctuation fixes). Later ideas restated in hkirito's own words, no text copied: full-sentence questions (`456e285d`) and changed-lines-only code (`ebedb2c4`), both MIT; bounded status lines on long tool runs (`22ef1a40`), three voices replacing six levels (`b2a56f18`), keep existing comments (`b62e31b9`), and the pre-send check, from caveman 3.0.0 and later, which upstream licenses as Apache-2.0. The level table now names the plugin's `ultracave` and `megacave` switches. The `caveman` and `caveman-commit` skills stay external.
 
 ## Leonxlnx/taste-skill
 
