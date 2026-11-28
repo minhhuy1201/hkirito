@@ -1,6 +1,6 @@
 # Third-party notices
 
-Skills and output styles in this repo are copied from, or adapted from, the projects below. `mattpocock/skills`, `cursor/plugins`, and the `skills/` folder of `JuliusBrussee/caveman` are MIT licensed; `tt-a1i/archify` is Apache-2.0; `Leonxlnx/taste-skill` is MIT. Each copied `SKILL.md` or output style carries a provenance comment naming its source and commit.
+Skills and output styles in this repo are copied from, or adapted from, the projects below. `mattpocock/skills`, `cursor/plugins`, and the `skills/` folder of `JuliusBrussee/caveman` before 3.0.0 are MIT licensed (caveman 3.0.0+ is Apache-2.0; hkirito takes only ideas from it); `tt-a1i/archify` is Apache-2.0; `Leonxlnx/taste-skill` is MIT. Each copied `SKILL.md` or output style carries a provenance comment naming its source and commit.
 
 ## mattpocock/skills
 
@@ -9,6 +9,7 @@ Skills and output styles in this repo are copied from, or adapted from, the proj
 - Used in: `grilling`, `grill-with-docs`, `domain-modeling`, `tdd`, `codebase-design`, `diagnosing-bugs`, `prototype`, `improve-codebase-architecture`, `retro`, `handoff`, `writing-for-agents`, `to-spec` (adapted), `to-tickets` (adapted), `learn` (renamed from `teach`)
 - Added at commit `5beb35b`: `wait-what`, `to-questionnaire`, `wizard`, `research` (copied), `wayfinder` (adapted: map and tickets are files, no issue tracker), and the two review axes plus the smell baseline in `review-loop` (adapted from `code-review`)
 - Synced at commit `7739eae`: the fresh-context line in `grilling`, `research`, `improve-codebase-architecture`, `codebase-design`; plus the idea from `implement-spec` at `a496f55` (a fresh implementer per ticket) in the `feature` route's delegate mode
+- Synced at commit `2b7ab8c`: the bold-terms rule and example in `domain-modeling/GLOSSARY-FORMAT.md` (copied)
 
 ## cursor/plugins, pstack
 
@@ -34,10 +35,10 @@ Skills and output styles in this repo are copied from, or adapted from, the proj
 
 ## JuliusBrussee/caveman
 
-- Source: https://github.com/JuliusBrussee/caveman, commit `010a8bb`, file `skills/caveman/SKILL.md`
+- Source: https://github.com/JuliusBrussee/caveman, commit `010a8bb`, file `skills/caveman/SKILL.md`; ideas reviewed up to commit `e74a11cc`
 - Copyright (c) 2026 Julius Brussee
-- License: MIT for `skills/` (upstream `LICENSING.md`); the rest of that repo is not used
-- Used in: `output-styles/caveman.md` (adapted: always on as an output style, Boundaries extended to docs and PRs, punctuation fixes). The `caveman` and `caveman-commit` skills stay external.
+- License: MIT for `skills/` up to 2.x (upstream `LICENSING.md`, kept as `LICENSE-MIT`). From 3.0.0 (`36ccf7d3`) the whole repo is Apache-2.0. hkirito copies text only from the MIT base `010a8bb`; the rest of that repo is not used
+- Used in: `output-styles/caveman.md` (adapted: always on as an output style, Boundaries extended to docs and PRs, punctuation fixes). Later ideas written in hkirito's own words, no upstream text copied. From MIT commits: full sentences when asking the user (`456e285d`), smallest useful patch instead of whole files (`ebedb2c4`). From Apache-2.0 commits (3.0.0 and later): bounded status lines on long tool runs (`22ef1a40`), keep existing comments (`b62e31b9`), three voices replacing six levels and the pre-send check (`b2a56f18`), the `ultracave` and `megacave` alias names (`b2a56f18`, `a098adfa`). The `caveman` and `caveman-commit` skills stay external.
 
 ## Leonxlnx/taste-skill
 
