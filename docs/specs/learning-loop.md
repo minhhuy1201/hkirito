@@ -33,7 +33,7 @@ flowchart TD
     signal -->|yes| mine["model reads excerpt only: corrections, long searches, retries"]:::new
     mine --> count["count Repeats across transcripts, Raw notes, past Digests, Backlog file"]:::new
     count --> gate{"user corrected directly OR Repeat, and durable?"}:::new
-    gate -->|no| backlog["Backlog: seen once"]:::new
+    gate -->|no| backlog["Backlog"]:::new
     gate -->|yes| route{"destination owned by hkirito or current project?"}:::new
     route -->|no| backlog
     route -->|"rule already says it"| rejected["Rejected with reason"]:::new
@@ -135,8 +135,8 @@ Neither skill writes to `~/.claude/skills/`, `~/.claude/CLAUDE.md`, or a plugin 
 - After approval it edits, writes Backlog and Rejected lines to the Backlog file, offers each promoted raw note for deletion, checks installed copies, and prints the closing line.
 
 **Shared routing rules (one file inside the `retro` skill, read by both skills).**
-- Accepted threshold: the user corrected the agent directly in the transcript, OR the lesson is a Repeat (seen at least twice across transcripts, raw notes, past digests, and the Backlog file). The lesson must also hold in six months and change what a future agent does. Otherwise it goes to the Backlog marked `seen once`.
-- Drop a lesson that the destination rule already states clearly. Drop one-offs and details that drift (SHAs, versions, counts).
+- Accepted threshold: the user corrected the agent directly in the transcript, OR the lesson is a Repeat (seen at least twice across transcripts, raw notes, past digests, and the Backlog file). The lesson must also hold in six months and change what a future agent does. Otherwise it goes to the Backlog, with the reason of the first criterion it fails: `seen once`, `not durable`, or `no behaviour change`.
+- Drop a lesson that the destination rule already states clearly. Drop details that drift (SHAs, versions, counts). A one-off that is not a drifting detail goes to the Backlog under the rule above.
 - A lesson a script, lint, hook, or test can enforce routes to that check. Prose is for judgement calls only.
 - A skill that should have fired gets its description tuned.
 - Destinations: (a) a skill, agent file, or hook in the hkirito repo, matched by name even when the installed copy is a plain directory; (b) `CLAUDE-huykrito.md` for global rules, followed by a printed sync command for `~/.claude/CLAUDE.md`; (c) the current project's `CLAUDE.md`, `REVIEW.md`, or lint, only when the skill runs inside that project, otherwise the Backlog.

@@ -145,6 +145,14 @@ test("date mode skips a file whose mtime is in the day but whose messages are no
   assert.doesNotMatch(out, /late/);
 });
 
+test("date mode pre-filters by mtime before reading a file", () => {
+  const dir = join(root, "old-mtime-root");
+  const f = write(join(dir, "p", "stale.jsonl"), [user("2026-03-10T09:00:00", "in-day message")]);
+  utimesSync(f, new Date("2026-03-01T12:00:00"), new Date("2026-03-01T12:00:00"));
+  const out = ok(["--date", "2026-03-10", "--root", dir]);
+  assert.doesNotMatch(out, /stale/);
+});
+
 test("excerpt tail of agent text is short and carries line numbers", () => {
   const f = write(join(root, "tail", "t.jsonl"), [
     user(T, "start"),

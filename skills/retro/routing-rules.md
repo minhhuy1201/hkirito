@@ -14,7 +14,7 @@ A lesson is Accepted when all three hold:
 2. It holds in six months.
 3. It changes what a future agent does.
 
-A lesson that fails any of the three goes to Backlog with status `backlog` and reason `seen once`, or the failed criterion when it is 2 or 3.
+A lesson that fails any of the three goes to Backlog with status `backlog`. The reason is the first criterion it fails: `seen once` for 1, `not durable` for 2, `no behaviour change` for 3.
 
 ## Drop
 
