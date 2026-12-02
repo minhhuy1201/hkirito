@@ -37,7 +37,7 @@ flowchart LR
     FIN[["checks green -> tidy -> branch check -> commit"]]
 ```
 
-Every route that changes code ends the same way: tests, lint, and typecheck pass, the spec and plan match the code, `tidy` strips needless comments, and the commit lands on a feature branch, never on `main`.
+Every route that changes code ends the same way: tests, lint, and typecheck pass, the code matches the spec and plan as amended by the decision log, `tidy` strips needless comments, and the commit lands on a feature branch, never on `main`.
 
 ## Why use it
 

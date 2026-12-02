@@ -14,7 +14,9 @@ This skill takes the current conversation context and codebase understanding and
 
 Check with the user that these seams match their expectations.
 
-3. Write the spec using the template below to `docs/specs/<feature-slug>.md`, with a `Status: draft` line under the title. Create `docs/specs/` if missing. Tell the user the path; the user flips the status to `approved`.
+3. Write the spec using the template below to `docs/specs/<feature-slug>.md`, with a `Status: draft` line under the title and, below it, `Decisions after approval: docs/decisions/<feature-slug>.md`. Create `docs/specs/` if missing. Tell the user the path; the user flips the status to `approved`. Once approved, the spec is a dated snapshot: later decisions are appended to the decision log, not written back into the spec.
+
+When the work starts from a requirement document outside the repo, copy it to `docs/requirements/<feature-slug>.md` and cite it, so a later reader can check the spec against it. Before writing, read any earlier spec and decision log for the same requirement: the new spec must not drop or narrow what they settled without the user's say-so.
 
 <spec-template>
 
@@ -64,7 +66,7 @@ A list of testing decisions that were made. Include:
 
 ## Out of Scope
 
-A description of the things that are out of scope for this spec.
+A description of the things that are out of scope for this spec. For each item the source requirement or an earlier spec asked for, say who decided to leave it out and why.
 
 ## Further Notes
 
