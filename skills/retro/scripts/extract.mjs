@@ -24,7 +24,7 @@ const CORRECTION_KEYWORDS = [
 ];
 const TOOL_ERROR_THRESHOLD = 3;
 const INTERRUPT_MARKER = "[request interrupted by user";
-const INJECTED_PREFIXES = ["<command-", "<local-command-", "<system-reminder>", "<task-notification>", "base directory for this skill"];
+const INJECTED_PREFIXES = ["<command-", "<local-command-", "<system-reminder>", "<task-notification>", "<bash-stdout>", "<bash-stderr>", "base directory for this skill"];
 const AGENT_TAIL_CHARS = 300;
 const USER_MESSAGE_CHARS = 1500;
 
@@ -76,6 +76,12 @@ function isRecognised(entry) {
   return (entry?.type === "user" || entry?.type === "assistant") && typeof entry.message === "object" && entry.message !== null;
 }
 
+// A subagent transcript lives in <project>/<session>/subagents/, so the project sits three levels up.
+function projectOf(file) {
+  const dir = dirname(resolve(file));
+  return basename(dir) === "subagents" ? basename(dirname(dirname(dir))) : basename(dir);
+}
+
 function analyse(file, day) {
   const { entries, nonEmpty } = parseLines(file);
   if (nonEmpty && !entries.some((e) => isRecognised(e.entry))) {
@@ -97,7 +103,7 @@ function analyse(file, day) {
     if (Array.isArray(content)) {
       stats.toolErrors += content.filter((p) => p?.type === "tool_result" && p.is_error === true).length;
     }
-    if (entry.isMeta || entry.toolUseResult !== undefined) continue;
+    if (entry.isMeta || entry.isCompactSummary || entry.isVisibleInTranscriptOnly || entry.toolUseResult !== undefined) continue;
     const text = textOf(content);
     const lower = normalise(text.trim());
     if (!lower) continue;
@@ -114,7 +120,7 @@ function analyse(file, day) {
     excerpt.push(`L${line} user: ${clip(text, USER_MESSAGE_CHARS)}`);
   }
   const signal = stats.interrupts > 0 || stats.keywords > 0 || stats.toolErrors >= TOOL_ERROR_THRESHOLD;
-  return { project: basename(dirname(resolve(file))), session: basename(file, ".jsonl"), ...stats, signal, excerpt };
+  return { project: projectOf(file), session: basename(file, ".jsonl"), ...stats, signal, excerpt };
 }
 
 function render(r) {

@@ -14,14 +14,14 @@ A lesson is Accepted when all three hold:
 2. It holds in six months.
 3. It changes what a future agent does.
 
-A lesson that fails 1 goes to Backlog with status `backlog` and reason `seen once`. A lesson that fails 2 or 3 is Rejected with that reason.
+A lesson that fails any of the three goes to Backlog with status `backlog` and reason `seen once`, or the failed criterion when it is 2 or 3.
 
 ## Drop
 
 Reject a lesson when:
 
 - The destination rule already states it clearly. Read the destination rule before deciding.
-- It is a one-off, or a detail that drifts: SHAs, versions, counts, paths that move.
+- It is a detail that drifts: SHAs, versions, counts, paths that move.
 - It is in the Backlog file as `rejected` and the user has not corrected the same mistake again since. A fresh correction in this transcript makes it eligible again.
 
 ## Check over prose

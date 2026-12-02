@@ -112,12 +112,37 @@ test("tool results and injected text never reach the excerpt or counts", () => {
     user("2026-03-10T10:00:08", "<command-name>/retro</command-name> SECRET-CMD wrong"),
     user("2026-03-10T10:00:09", "<local-command-stdout>SECRET-STDOUT wrong</local-command-stdout>"),
     user("2026-03-10T10:00:10", "<system-reminder>SECRET-REMINDER wrong</system-reminder>"),
+    user("2026-03-10T10:00:11", "<bash-stdout>SECRET-BASH revert</bash-stdout>"),
+    user("2026-03-10T10:00:12", "SECRET-SUMMARY don't stop", { isCompactSummary: true, isVisibleInTranscriptOnly: true }),
   ]);
   const out = ok([f]);
   assert.doesNotMatch(out, /SECRET/);
   assert.equal(field(out, "user messages"), "1");
   assert.equal(field(out, "correction keywords"), "0");
   assert.equal(field(out, "signal"), "no");
+});
+
+test("subagent transcript reports the real project", () => {
+  const f = write(join(root, "proj-s", "sess-1", "subagents", "agent-1.jsonl"), [user(T, "hello")]);
+  const out = ok([f]);
+  assert.equal(field(out, "project"), "proj-s");
+  assert.equal(field(out, "session"), "agent-1");
+});
+
+test("bad arguments exit non-zero with a message", () => {
+  for (const args of [[], ["--date", "10-03-2026"], [join(root, "missing.jsonl")], ["--date", T.slice(0, 10), "--root", join(root, "nope")]]) {
+    const r = run(args);
+    assert.notEqual(r.status, 0, `args ${args.join(" ")}`);
+    assert.ok(r.stderr.trim(), `args ${args.join(" ")}`);
+  }
+});
+
+test("date mode skips a file whose mtime is in the day but whose messages are not", () => {
+  const dir = join(root, "mtime-root");
+  const f = write(join(dir, "p", "late.jsonl"), [user("2026-03-11T09:00:00", "next day only")]);
+  utimesSync(f, new Date("2026-03-10T12:00:00"), new Date("2026-03-10T12:00:00"));
+  const out = ok(["--date", "2026-03-10", "--root", dir]);
+  assert.doesNotMatch(out, /late/);
 });
 
 test("excerpt tail of agent text is short and carries line numbers", () => {
