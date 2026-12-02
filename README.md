@@ -196,7 +196,9 @@ These load only when you type them (`disable-model-invocation`):
 | `/wait-what` | Re-explains the last answer in plain terms |
 | `/to-questionnaire` | Turns an open decision into a questionnaire for someone else to fill in |
 | `/wizard` | Generates a script that walks a human through manual steps |
-| `/learn`, `/retro`, `/handoff`, `/unslop` | Learn a concept, review a session, hand off to another agent, remove AI-sounding phrasing from writing |
+| `/retro` | Reviews one session (the current one, or a transcript path given as an argument). Finds your corrections and long searches, routes each lesson to one edit in the hkirito repo or the current project, and lists Accepted, Rejected, and Backlog items. Nothing is edited until you approve each Accepted item |
+| `/digest` | Reviews one day across every project (default today, or a `YYYY-MM-DD` argument), writes `~/.claude/digests/YYYY-MM-DD.md`, then proposes rules for Repeats with the same approval steps as `/retro`. It must run within `cleanupPeriodDays` (30 days by default): Claude Code deletes older transcripts, and `/digest` stops with a warning for an older date |
+| `/learn`, `/handoff`, `/unslop` | Learn a concept, hand off to another agent, remove AI-sounding phrasing from writing |
 
 </details>
 
