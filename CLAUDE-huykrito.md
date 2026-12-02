@@ -34,7 +34,7 @@ Resume only on `override <rule name>` (once) or `override <rule name> for sessio
 
 ## Decisions go to the decision log
 
-Never silently diverge from the spec or plan, and never rewrite an approved one when a decision changes - decisions change day to day, and chasing them through every spec and plan does not scale. An approved spec or plan is a dated snapshot. Record each later decision as one appended row in `docs/decisions/<feature>.md`: date, decision, decided by, reason, and the spec or plan line it supersedes. Edit a spec or plan in place only while it is a draft. When the files disagree, the newest log row wins, then the spec, then the source requirement. Checking work against a requirement starts from the log: a difference a row explains is a decision, not a gap. Dropping or narrowing something the requirement or an earlier spec asked for needs the user's say-so and a row naming them. Before calling the task complete, ensure code and tests match the spec as amended by the log.
+Never silently diverge from the spec or plan, and never rewrite an approved one when a decision changes - decisions change day to day, and chasing them through every spec and plan does not scale. An approved spec or plan is a dated snapshot; each later decision is an entry appended to `docs/decisions/<feature>.md`, and the newest entry wins, then the spec, then the source requirement. Dropping or narrowing something the requirement or an earlier spec asked for needs the user's say-so. The entry shape and the full rule live in the `kirito-mode` skill, section 3. Before calling the task complete, ensure code and tests match the spec as amended by the log.
 
 ## Security
 

@@ -43,7 +43,18 @@ Where a route shows `[how]` or `[architect]`, run it only when the area is unfam
 - **Verify before claiming done.** Run the project's test, typecheck, and lint commands and read the output. Never write "done", "fixed", or "passing" from memory. If a check cannot run, say which and why.
 - **Run it before you ask.** If a question about behaviour, timing, layout, or output can be settled by running something, build a throwaway `prototype` and let the result answer. Ask the user only about intent and preference that no experiment can settle.
 - **Verify each review finding** against the code before acting on it. Do not agree by reflex and do not apply a suggestion you have not checked.
-- **Decisions go to the decision log.** An approved spec or plan is a dated snapshot: do not rewrite it when a decision changes. Append one row to `docs/decisions/<feature>.md` instead: date, decision, decided by, reason, and the spec or plan line it supersedes. Edit a spec or plan in place only while it is still a draft. When the files disagree, the newest log row wins, then the spec, then the source requirement. When checking work against a requirement, read the log first: a difference a row explains is a decision, not a gap. Dropping or narrowing something the requirement or an earlier spec asked for needs the user's say-so and a row naming them.
+- **Decisions go to the decision log** (the only definition; other skills point here). An approved spec or plan is a dated snapshot: never rewrite its scope or decisions when a decision changes. A spec is approved when its `Status:` line says so; a plan, when the user approves the ticket breakdown. Ticket bookkeeping (`Status:`, `Retried:`, `Escalated:` lines) is not a decision and stays in place. Record each later decision as one entry appended to `docs/decisions/<feature>.md`, in this shape:
+
+  ```markdown
+  ## <YYYY-MM-DD> - <decision in a few words>
+
+  - **Decided by:** <user, or the name the user gives>
+  - **Decision:** <what now holds>
+  - **Reason:** <why, or "not recorded">
+  - **Changes:** <the requirement, spec, or plan lines this overrides>
+  ```
+
+  Never edit or delete an old entry; a later entry overrides it. When the files disagree, the newest entry wins, then the spec, then the source requirement. Wherever a spec path is handed on (implementer brief, review log, ticket breakdown), hand on the decision log path with it. When checking work against a requirement, read the log first: a difference an entry explains is a decision, not a gap. Dropping or narrowing something the requirement or an earlier spec asked for needs the user's say-so and an entry naming them.
 - **Carry the goal.** Open each subagent brief, the PR's What & Why, and the final report with the goal statement from step 1, when step 1 made one.
 - **Files, not tracker.** Specs go to `docs/specs/<feature>.md`, plans to `docs/plans/<feature>/NN-<slug>.md`, decision logs to `docs/decisions/<feature>.md`. They ship in the PR.
 - **Subagents sparingly.** Work inline. Use a subagent only for output that would flood the context, such as a codebase sweep or a full test log, or for `implementer` in delegate mode. `tidy` never uses one.
@@ -55,7 +66,7 @@ Where a route shows `[how]` or `[architect]`, run it only when the area is unfam
 In this order, and do not skip a step because no hook enforces it:
 
 1. Checks green: tests, typecheck, lint.
-2. Code matches the spec and plan as amended by the decision log, and every decision made during the work has a log row.
+2. Code matches the spec and plan as amended by the decision log (`docs/decisions/<feature>.md`), and every decision that changed the spec or plan during the work has an entry there.
 3. Stage the change, then run `tidy`. It prints `done`, plus any offers to encode a constraint comment. Relay the offers to the user; they do not block the commit.
 4. Check the branch with `git rev-parse --abbrev-ref HEAD`. On `main`, `master`, `develop`, or `dev`, propose a branch name `<type>/<kebab-description>` and switch before committing.
 5. Commit with `caveman:caveman-commit` when available, otherwise a Conventional Commits message: `<type>(<scope>): <description>`, lowercase, imperative, at most 72 characters.

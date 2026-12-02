@@ -14,9 +14,9 @@ This skill takes the current conversation context and codebase understanding and
 
 Check with the user that these seams match their expectations.
 
-3. Write the spec using the template below to `docs/specs/<feature-slug>.md`, with a `Status: draft` line under the title and, below it, `Decisions after approval: docs/decisions/<feature-slug>.md`. Create `docs/specs/` if missing. Tell the user the path; the user flips the status to `approved`. Once approved, the spec is a dated snapshot: later decisions are appended to the decision log, not written back into the spec.
+3. Read the source. When the work starts from a requirement document outside the repo, copy it to `docs/requirements/<feature-slug>.md` and cite it, so a later reader can check the spec against it. Replace real business figures and personal data in the copy with qualitative wording or synthetic values, per the business figures rule, and ask the user when unsure. Read any earlier spec and decision log for the same requirement: the new spec must not drop or narrow what they settled without the user's say-so.
 
-When the work starts from a requirement document outside the repo, copy it to `docs/requirements/<feature-slug>.md` and cite it, so a later reader can check the spec against it. Before writing, read any earlier spec and decision log for the same requirement: the new spec must not drop or narrow what they settled without the user's say-so.
+4. Write the spec using the template below to `docs/specs/<feature-slug>.md`, with a `Status: draft` line under the title and, below it, `Decisions after approval: docs/decisions/<feature-slug>.md`. Create `docs/specs/` if missing. Tell the user the path; the user flips the status to `approved`. Once approved, the spec is a dated snapshot: later decisions are appended to the decision log, not written back into the spec (entry shape: the `kirito-mode` skill, section 3).
 
 <spec-template>
 
