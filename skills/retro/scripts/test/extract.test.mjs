@@ -253,3 +253,9 @@ test("--since is refused in --date mode", () => {
   assert.notEqual(r.status, 0);
   assert.match(r.stderr, /--since works only with a transcript path/);
 });
+
+test("a Stop hook feedback line never counts as a correction", () => {
+  const f = write(join(root, "since", "s5.jsonl"), [user(T, "add a readme"), user("2026-03-10T10:01:00", "Stop hook feedback: that was wrong")]);
+  const out = ok(["--since", "1", f]);
+  assert.equal(field(out, "signal"), "no");
+});

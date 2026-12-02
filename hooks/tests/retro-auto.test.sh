@@ -63,9 +63,18 @@ own="$work/own.jsonl"
 { line user "add a readme"; line user "wrong"; } >"$own"
 run_hook "$(payload s-own "$own" false)"
 reason="$(printf '%s' "$out" | python3 -c 'import json, sys; print(json.load(sys.stdin)["reason"])')"
-{ line user "Stop hook feedback: $reason"; } >>"$own"
+python3 -c 'import json, sys; print(json.dumps({"type": "user", "timestamp": "2026-03-10T10:00:00", "message": {"role": "user", "content": "Stop hook feedback: " + sys.argv[1]}}))' "$reason" >>"$own"
 run_hook "$(payload s-own "$own" false)"
 expect_silent "the hook's own block reason never counts as a Signal"
+
+nonode="$work/nonode"
+mkdir -p "$nonode"
+for tool in python3 cat dirname; do ln -sf "$(command -v "$tool")" "$nonode/$tool"; done
+fixed2="$work/fixed2.jsonl"
+{ line user "wrong file"; } >"$fixed2"
+out="$(printf '%s' "$(payload s-nonode "$fixed2" false)" | PATH="$nonode" /bin/bash "$hook" 2>/dev/null)"
+run_status=$?
+expect_silent "a missing node gives no output and exit 0"
 
 fresh="$work/fresh.jsonl"
 { line user "wrong file"; } >"$fresh"
