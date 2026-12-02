@@ -22,6 +22,8 @@ One shell at a time, and nothing left running:
 
 Do not install, fetch, or run any package or tool not already in the project (uvx, pipx, pip install, npx -y, npm i, brew install...). If you need one, stop and report the exact command and why.
 
+When the brief names a decision log, read it with the spec: its entries override the spec lines they change.
+
 The main session owns spec and plan edits, `tidy`, commits, and every exchange with the user. When the spec looks wrong, a criterion can't be met, or a gate in `CLAUDE.md` would fire, stop and hand back the conflict for the main session to settle.
 
 Hand back: files changed, commands run with pass/fail (the test, lint, and typecheck output included; a check the project lacks or cannot run is named as `not run: <reason>`), which check runs the changed code, each acceptance criterion marked met or not met, and any conflict or open question.

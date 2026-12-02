@@ -12,7 +12,7 @@ Break a plan, spec, or conversation into a set of **tickets**: tracer-bullet ver
 
 ### 1. Gather context
 
-Work from whatever is already in the conversation context. If the user passes a reference (a spec path or ticket path) as an argument, fetch it and read its full body.
+Work from whatever is already in the conversation context. If the user passes a reference (a spec path or ticket path) as an argument, fetch it and read its full body. Also read the feature's decision log (`docs/decisions/<feature>.md`) when it exists: its entries override the spec lines they change.
 
 ### 2. Explore the codebase (optional)
 

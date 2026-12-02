@@ -32,9 +32,9 @@ Resume only on `override <rule name>` (once) or `override <rule name> for sessio
 - **Subagents earn their cost** - beyond review, delegate work whose raw output would exceed ~25K tokens (codebase sweeps, log scans, full test runs) to Sonnet 5.5, medium effort; handle the rest inline. The 1M window holds more, but recall on specifics degrades well before the limit. Route verbose output (test logs, API dumps) through a subagent or hook that returns only the summary.
 - **Probes never set the exit code** - in a chained Bash command, a lookup that may find nothing (`ls dir`, `cat file`, `grep`) gets a guard when it can run last: `ls tests 2>/dev/null || true`, `if [ -d tests ]; then ls tests; fi` (not `[ -d tests ] && ls tests`, which exits 1 when the folder is missing). The chain takes the last command's exit code, and `2>/dev/null` hides only the message, so one missing folder marks a run that worked as `Error: Exit code 2`.
 
-## Keep spec, plan, and code consistent
+## Decisions go to the decision log
 
-Never silently diverge from the spec or plan. If implementation or tests reveal one is wrong, incomplete, or built on a bad assumption, stop and reconcile it before proceeding: update the **spec** when intended behavior or requirements change, the **plan** when only the approach changes, both when both are affected, neither for implementation-only fixes. Before calling the task complete, ensure spec, plan, code, and tests agree.
+Never silently diverge from the spec or plan, and never rewrite an approved one when a decision changes - decisions change day to day, and chasing them through every spec and plan does not scale. An approved spec or plan is a dated snapshot; each later decision is an entry appended to `docs/decisions/<feature>.md`, and the newest entry wins, then the spec, then the source requirement. Dropping or narrowing something the requirement or an earlier spec asked for needs the user's say-so and an entry naming them. Checking work against a requirement starts from the log: a difference an entry explains is a decision, not a gap. The entry shape and the full rule live in the `kirito-mode` skill, section 3. Before calling the task complete, ensure code and tests match the spec as amended by the log.
 
 ## Security
 
