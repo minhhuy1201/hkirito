@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Signal extractor for Claude Code transcripts. Zero dependencies, no model call.
-// Usage: node extract.mjs <transcript.jsonl>
+// Usage: node extract.mjs [--since <line>] <transcript.jsonl>   (--since: read only lines after <line>)
 //        node extract.mjs --date YYYY-MM-DD [--root <projects dir>]   (root default: ~/.claude/projects)
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { homedir } from "node:os";
@@ -82,7 +82,7 @@ function projectOf(file) {
   return basename(dir) === "subagents" ? basename(dirname(dirname(dir))) : basename(dir);
 }
 
-function analyse(file, day) {
+function analyse(file, day, since = 0) {
   const { entries, nonEmpty } = parseLines(file);
   if (nonEmpty && !entries.some((e) => isRecognised(e.entry))) {
     throw new Error(`transcript format changed: no recognised entries in ${file}`);
@@ -90,7 +90,9 @@ function analyse(file, day) {
   const stats = { userMessages: 0, interrupts: 0, toolErrors: 0, keywords: 0, inDay: 0 };
   const excerpt = [];
   let agentTail = null;
+  const lastLine = entries.length ? entries[entries.length - 1].line : 0;
   for (const { line, entry } of entries) {
+    if (line <= since) continue;
     if (!isRecognised(entry)) continue;
     if (day && localDay(entry.timestamp) !== day) continue;
     stats.inDay += 1;
@@ -120,7 +122,7 @@ function analyse(file, day) {
     excerpt.push(`L${line} user: ${clip(text, USER_MESSAGE_CHARS)}`);
   }
   const signal = stats.interrupts > 0 || stats.keywords > 0 || stats.toolErrors >= TOOL_ERROR_THRESHOLD;
-  return { project: projectOf(file), session: basename(file, ".jsonl"), ...stats, signal, excerpt };
+  return { project: projectOf(file), session: basename(file, ".jsonl"), ...stats, signal, lastLine, excerpt };
 }
 
 function render(r) {
@@ -133,6 +135,7 @@ function render(r) {
     `tool errors: ${r.toolErrors}`,
     `correction keywords: ${r.keywords}`,
     `signal: ${r.signal ? "yes" : "no"}`,
+    `last line: ${r.lastLine}`,
     "excerpt:",
     ...r.excerpt,
   ].join("\n");
@@ -155,10 +158,11 @@ function dayFiles(rootDir, day) {
 }
 
 function parseArgs(args) {
-  const opts = { path: null, date: null, root: join(homedir(), ".claude", "projects") };
+  const opts = { path: null, date: null, since: 0, root: join(homedir(), ".claude", "projects") };
   for (let i = 0; i < args.length; i += 1) {
     if (args[i] === "--date") opts.date = args[(i += 1)];
     else if (args[i] === "--root") opts.root = args[(i += 1)];
+    else if (args[i] === "--since") opts.since = args[(i += 1)];
     else opts.path = args[i];
   }
   return opts;
@@ -167,13 +171,15 @@ function parseArgs(args) {
 function main(args) {
   const opts = parseArgs(args);
   if (opts.date && !/^\d{4}-\d{2}-\d{2}$/.test(opts.date)) fail("--date needs YYYY-MM-DD");
+  if (!/^\d+$/.test(String(opts.since))) fail("--since needs a non-negative integer line number");
+  opts.since = Number(opts.since);
   if (!opts.date && !opts.path) fail("usage: extract.mjs <transcript.jsonl> | --date YYYY-MM-DD [--root <projects dir>]");
   if (opts.path && !existsSync(opts.path)) fail(`transcript not found: ${opts.path}`);
   if (opts.date && !existsSync(opts.root)) fail(`projects root not found: ${opts.root}`);
   const files = opts.path ? [opts.path] : dayFiles(opts.root, opts.date);
   const reports = [];
   for (const file of files) {
-    const r = analyse(file, opts.path ? null : opts.date);
+    const r = analyse(file, opts.path ? null : opts.date, opts.path ? opts.since : 0);
     if (opts.date && !opts.path && r.inDay === 0) continue;
     reports.push(render(r));
   }

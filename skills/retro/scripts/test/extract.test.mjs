@@ -211,3 +211,39 @@ test("an empty file is not a format change", () => {
   writeFileSync(f, "");
   assert.equal(field(ok([f]), "signal"), "no");
 });
+
+test("--since ignores Signals at or before the given line", () => {
+  const f = write(join(root, "since", "s1.jsonl"), [
+    user(T, "that is wrong"),
+    assistant("2026-03-10T10:00:05", "fixed"),
+    user("2026-03-10T10:01:00", "thanks"),
+  ]);
+  const out = ok(["--since", "2", f]);
+  assert.equal(field(out, "signal"), "no");
+  assert.equal(field(out, "correction keywords"), "0");
+  assert.doesNotMatch(out, /that is wrong/);
+});
+
+test("--since keeps Signals after the given line", () => {
+  const f = write(join(root, "since", "s2.jsonl"), [
+    user(T, "add a readme"),
+    assistant("2026-03-10T10:00:05", "done"),
+    user("2026-03-10T10:01:00", "sai rồi, sửa lại"),
+  ]);
+  const out = ok(["--since", "2", f]);
+  assert.equal(field(out, "signal"), "yes");
+  assert.match(out, /^L3 user: /m);
+});
+
+test("last line reports the last transcript line read", () => {
+  const f = write(join(root, "since", "s3.jsonl"), [user(T, "a"), assistant("2026-03-10T10:00:05", "b"), user("2026-03-10T10:01:00", "c")]);
+  assert.equal(field(ok([f]), "last line"), "3");
+  assert.equal(field(ok(["--since", "3", f]), "last line"), "3");
+});
+
+test("--since needs a non-negative integer", () => {
+  const f = write(join(root, "since", "s4.jsonl"), [user(T, "a")]);
+  const r = run(["--since", "x", f]);
+  assert.notEqual(r.status, 0);
+  assert.match(r.stderr, /--since/);
+});
