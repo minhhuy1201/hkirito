@@ -156,7 +156,7 @@ Spec: [`docs/specs/kirito-mode.md`](docs/specs/kirito-mode.md). Plan: [`docs/pla
 2. `to-tickets` tags each ticket `Model: haiku` (mechanical work), `Model: opus` (a migration of a schema, stored data, or a wire format, or a ticket with a measured performance target), or `Model: sonnet` (everything else). A Haiku ticket that fails its checks twice, or draws a `must-fix`, is re-dispatched once on Sonnet.
 3. An implementer is done only when tests, lint, and typecheck pass.
 4. An implementer that dies before it hands back has crashed. A crash is not a failed check, so it never counts toward the Haiku escalation. The session runs `git status`, names any half-written files in the retry prompt, then retries by cause (flow below). Each retry writes `Retried: <n> (<cause>) agent-<agentId>` into the ticket, so the record survives `/clear`.
-5. At the end of the run, the session lists every ticket whose file shows `Escalated:`, `Retried:`, or `Status: blocked`, with its implementer transcript path, and suggests `/retro <path>` for the worst one. `retro` is user-only, so the session never runs it. With nothing to report, there is no list.
+5. At the end of the run, the session lists every ticket whose file shows `Escalated:`, `Retried:`, or `Status: blocked`, with its implementer transcript path, and suggests `/retro <path>` for the worst one. Implementer transcripts are subagent transcripts, which the auto retro hook does not see, so the session suggests the command instead of running it. With nothing to report, there is no list.
 6. During review, fixes that touch at most 2 files and change no interface are made inline. The exception is a `must-fix` on a `haiku` ticket that hasn't been escalated yet, which goes to Sonnet with the batch. Larger fixes go to one implementer for the whole batch, on Opus when any finding sits on an `opus` ticket. If that batch implementer crashes, it follows the same retry flow, each retry is noted in the review log, and a dropped batch leaves its findings `OPEN` for you. When the loop ends, `review-loop` lists the escalated, retried, or dropped tickets the same way as step 5.
 
 ```mermaid
@@ -196,7 +196,7 @@ These load only when you type them (`disable-model-invocation`):
 | `/wait-what` | Re-explains the last answer in plain terms |
 | `/to-questionnaire` | Turns an open decision into a questionnaire for someone else to fill in |
 | `/wizard` | Generates a script that walks a human through manual steps |
-| `/retro` | Reviews one session (the current one, or a transcript path given as an argument). Finds your corrections and long searches, routes each lesson to one edit in the hkirito repo or the current project, and lists Accepted, Rejected, and Backlog items. Nothing is edited until you approve each Accepted item. Set `HKIRITO_DIR` in the `env` block of `~/.claude/settings.json` to the repo path when the skill is not symlinked from the repo; otherwise it asks once |
+| `/retro` | Reviews one session (the current one, or a transcript path given as an argument). Finds your corrections and long searches, routes each lesson to one edit in the hkirito repo or the current project, and lists Accepted, Rejected, and Backlog items. Nothing is edited until you approve each Accepted item. With the auto retro hook wired (see "Auto retro hook" under Going deeper), the same review runs by itself after a turn with a Signal, edits without waiting, and leaves the changes uncommitted. Set `HKIRITO_DIR` in the `env` block of `~/.claude/settings.json` to the repo path when the skill is not symlinked from the repo; otherwise it asks once |
 | `/digest` | Reviews one day across every project (default today, or a `YYYY-MM-DD` argument), writes `~/.claude/digests/YYYY-MM-DD.md`, then proposes rules for Repeats with the same approval steps as `/retro`. It must run within `cleanupPeriodDays` (30 days by default): Claude Code deletes older transcripts, and `/digest` stops with a warning for an older date |
 | `/learn`, `/handoff`, `/unslop` | Learn a concept, hand off to another agent, remove AI-sounding phrasing from writing |
 
@@ -252,6 +252,19 @@ The built-in Explore, Plan, and web-fetch agents skip `CLAUDE.md`. Explore and P
 | Hook | Where it works | Setup |
 |---|---|---|
 | `SubagentStart`, matcher `Explore\|Plan` | Machines where Claude hooks are allowed | Merge `hooks/settings-snippet-subagent-rules.json` into `hooks.SubagentStart` in `~/.claude/settings.json`, and replace `/ABSOLUTE/PATH/TO/hkirito`. Needs `python3`. Test: `bash hooks/tests/subagent-rules.test.sh`. |
+
+</details>
+
+<details>
+<summary><b>Auto retro hook (optional): learn from corrections without typing /retro</b></summary>
+
+At the end of each turn, this hook runs the retro extractor on the transcript lines written since its last check. The extractor makes no model call. When those lines carry a Signal (a correction keyword, an interrupt, or enough tool errors), the hook keeps the turn going and asks the session to dispatch one Sonnet subagent. That subagent runs the `retro` skill's Auto mode. It edits approved destinations directly, leaves every change uncommitted, and returns a short summary. A turn with no Signal costs no tokens. The hook stores the last checked line per session under `~/.claude/digests/retro-state/`, so the same lines never fire twice.
+
+| Hook | Where it works | Setup |
+|---|---|---|
+| `Stop` | Machines where Claude hooks are allowed | Merge `hooks/settings-snippet-retro-auto.json` into `hooks.Stop` in `~/.claude/settings.json`, and replace `/ABSOLUTE/PATH/TO/hkirito`. Needs `python3` and `node`. Test: `bash hooks/tests/retro-auto.test.sh`. |
+
+Review what it changed with `git diff` in hkirito (or in the project), then open a PR through `/kirito-mode pr`.
 
 </details>
 
