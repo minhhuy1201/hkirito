@@ -247,3 +247,9 @@ test("--since needs a non-negative integer", () => {
   assert.notEqual(r.status, 0);
   assert.match(r.stderr, /--since/);
 });
+
+test("--since is refused in --date mode", () => {
+  const r = run(["--date", "2026-03-10", "--since", "2", "--root", root]);
+  assert.notEqual(r.status, 0);
+  assert.match(r.stderr, /--since works only with a transcript path/);
+});

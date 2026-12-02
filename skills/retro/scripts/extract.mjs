@@ -24,7 +24,7 @@ const CORRECTION_KEYWORDS = [
 ];
 const TOOL_ERROR_THRESHOLD = 3;
 const INTERRUPT_MARKER = "[request interrupted by user";
-const INJECTED_PREFIXES = ["<command-", "<local-command-", "<system-reminder>", "<task-notification>", "<bash-stdout>", "<bash-stderr>", "base directory for this skill"];
+const INJECTED_PREFIXES = ["<command-", "<local-command-", "<system-reminder>", "<task-notification>", "<bash-stdout>", "<bash-stderr>", "base directory for this skill", "stop hook feedback"];
 const AGENT_TAIL_CHARS = 300;
 const USER_MESSAGE_CHARS = 1500;
 
@@ -172,6 +172,7 @@ function main(args) {
   const opts = parseArgs(args);
   if (opts.date && !/^\d{4}-\d{2}-\d{2}$/.test(opts.date)) fail("--date needs YYYY-MM-DD");
   if (!/^\d+$/.test(String(opts.since))) fail("--since needs a non-negative integer line number");
+  if (opts.date && !opts.path && String(opts.since) !== "0") fail("--since works only with a transcript path");
   opts.since = Number(opts.since);
   if (!opts.date && !opts.path) fail("usage: extract.mjs <transcript.jsonl> | --date YYYY-MM-DD [--root <projects dir>]");
   if (opts.path && !existsSync(opts.path)) fail(`transcript not found: ${opts.path}`);

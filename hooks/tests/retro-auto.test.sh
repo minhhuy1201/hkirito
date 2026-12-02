@@ -59,6 +59,14 @@ expect_silent "the same lines never fire twice"
 run_hook "$(payload s-fixed "$fixed" false)"
 if [ "$run_status" = 0 ] && is_block "$fixed" 3; then pass "a new correction fires again from the stored line"; else fail "a new correction fires again (out: $out)"; fi
 
+own="$work/own.jsonl"
+{ line user "add a readme"; line user "wrong"; } >"$own"
+run_hook "$(payload s-own "$own" false)"
+reason="$(printf '%s' "$out" | python3 -c 'import json, sys; print(json.load(sys.stdin)["reason"])')"
+{ line user "Stop hook feedback: $reason"; } >>"$own"
+run_hook "$(payload s-own "$own" false)"
+expect_silent "the hook's own block reason never counts as a Signal"
+
 fresh="$work/fresh.jsonl"
 { line user "wrong file"; } >"$fresh"
 run_hook "$(payload s-fresh "$fresh" true)"
