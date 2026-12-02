@@ -116,7 +116,9 @@ flowchart LR
     R -->|refactor| X1["codebase-design [+ improve-codebase-architecture]"] --> X2[subtract, tdd] --> FIN
     R -->|understand| U1[how / why / explain / research / flow-map]
     R -->|pr| PH{"earlier work in this session?"}
-    PH -->|yes| PW["write handoff to review log, /clear, Sonnet, resume from log"] --> P0
+    PH -->|yes| PW["write handoff to review log"] --> PM{"main session on Sonnet 5.5?"}
+    PM -->|yes| P0
+    PM -->|no| PX["/clear, Sonnet, resume from log"] --> P0
     PH -->|no| P0["[blast-radius]"]
     P0 --> PC["tests, lint, typecheck green"] --> P1["review-loop: max 3 rounds, last clean round on HEAD is the gate"]
     P1 --> PR["[REVIEW.md proposals, you approve each]"] --> P2[pr-sketch] --> P3[gh pr create]
@@ -138,7 +140,7 @@ Spec: [`docs/specs/kirito-mode.md`](docs/specs/kirito-mode.md). Plan: [`docs/pla
 <details>
 <summary><b>The <code>pr</code> route and <code>review-loop</code></b></summary>
 
-- **Clean context.** If the session already did other work, the route writes a `## Handoff` into the branch's review log. The log lives under the git directory, so it survives `/clear` and never shows in `git status`. Then you `/clear`, switch to Sonnet 5.5, and run `/kirito-mode pr <log path>`.
+- **Clean context.** If the session already did other work, the route writes a `## Handoff` into the branch's review log. The log lives under the git directory, so it survives `/clear` and never shows in `git status`. On Sonnet 5.5 the route goes on in the same session. On another model, you `/clear`, switch to Sonnet 5.5, and run `/kirito-mode pr <log path>`.
 - **Checks first.** Tests, lint, and typecheck must pass before every reviewer dispatch. A red check gets fixed without using a round. The reviewer gets the check output and a diff stat, and re-runs a check only when a finding needs more evidence.
 - **3 rounds, gate included.** Every round follows the `pr-review` checklist and reports on two axes: Standards and Spec. A round that reviews the committed `HEAD` and finds no `must-fix` is the gate, and it writes the marker when a `pr-review` skill exists. There's no separate full re-review. If round 3 still doesn't pass, the loop stops and hands over to you. Commit before the round you expect to pass.
 - **Findings by class.** Each kind of defect is one finding that lists every location, so one fix pass clears it.

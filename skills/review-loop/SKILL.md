@@ -34,7 +34,7 @@ Statuses:
 
 ## Handoff
 
-The `## Handoff` section is written by the main session whenever the `pr` route hands the loop to a fresh session, and kept current afterwards. It lists exactly:
+The `## Handoff` section is written by the main session at `pr` route step 0 when the session already did other work, whether or not the route then stops for a fresh session, and kept current afterwards. It lists exactly:
 
 - spec path, plan path, and decision log path (`docs/decisions/<feature>.md`, or `none`);
 - base (resolved as in "Base" below);
@@ -44,7 +44,7 @@ The `## Handoff` section is written by the main session whenever the `pr` route 
 - delegate mode: on or off;
 - last snapshot reviewed: the tree SHA of the latest `## Snapshots` line, or `none` before round 1.
 
-The same step writes `## Spec` (the task spec and acceptance criteria, taken from the spec and tickets, with each decision log entry applied over the lines it changes) if it is still empty, because a fresh session has no memory to rebuild it from. A session resuming from the log reads `## Handoff` instead of re-exploring the repo. It re-verifies the base with the rule below and takes the last snapshot as the previous snapshot of the next incremental round; with `none`, it starts at round 1.
+The same step writes `## Spec` (the task spec and acceptance criteria, taken from the spec and tickets, with each decision log entry applied over the lines it changes) if it is still empty, because a session resuming later has no memory to rebuild it from. A session resuming from the log reads `## Handoff` instead of re-exploring the repo. It re-verifies the base with the rule below and takes the last snapshot as the previous snapshot of the next incremental round; with `none`, it starts at round 1.
 
 ## Fixes in delegate mode
 
