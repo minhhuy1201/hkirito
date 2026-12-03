@@ -102,7 +102,7 @@ The main session sets `Gate candidate: yes` in the prompt when the first conditi
 
 The `## Self-review` block covers the whole loop: its `(fixed: <n>)` counts every `must-fix` the log marks `FIXED`, and its Findings list each of them with how it was fixed. Its Checklist ticks reflect the groups walked across all rounds, not only the gate round. A 💬 Question leaves the verdict to the reviewer: the main session records it as `ANSWERED` in the log and shows it to the user with the **Needs human review** list.
 
-Any commit after the gate - even a nit fix - invalidates the marker and the `## Self-review` SHA. The next round reviews only `git diff <gated tree> <new HEAD tree>`, takes the gated snapshot as its previous snapshot, and counts toward the 3-round cap. When the gate passed in round 3, that round would be a 4th: stop and ask the user whether to allow it.
+Any commit after the gate - even a nit fix - invalidates the marker and the `## Self-review` SHA; the one exception is a rebase restamp (see "Before push"). The next round reviews only `git diff <gated tree> <new HEAD tree>`, takes the gated snapshot as its previous snapshot, and counts toward the 3-round cap. When the gate passed in round 3, that round would be a 4th: stop and ask the user whether to allow it.
 
 ## Recurring classes
 
@@ -128,6 +128,8 @@ Before push and `gh pr create` (both asked first, per `CLAUDE.md`), show the use
 Run `git commit` and `git push` as separate Bash calls: a project push gate compares its marker with `HEAD` before the whole command runs, so a chained commit slips past it.
 
 When the PR is already open, every push moves the PR head. After the gate passes on the new `HEAD` and before the push, replace the `<!-- pr-review: sha=... -->` block in the PR body with the new `## Self-review` block (`gh pr edit <n> --body-file <file>`, keeping the rest of the body). After the push, confirm with `gh pr view <n> --json body,headRefOid` that the body's sha is a prefix of `headRefOid`.
+
+**Restamp after a rebase.** When the user rebases or force-pushes a reviewed branch and asks to update the sha, run `git range-diff origin/<base> <reviewed-sha> HEAD`. When every line is `=`, the reviewed patches are unchanged: write the marker and the PR body's `## Self-review` sha for the new `HEAD` with no review round, and cite the range-diff in the reply. The user's request is the approval. Any `!` line (changed patch) or `>` line (commit never reviewed) gets an incremental round over those commits only. Name any `<` line (reviewed commit dropped) to the user before the restamp. When the permission classifier blocks the marker write, hand the user the exact command to run.
 
 ## Reviewer prompt
 

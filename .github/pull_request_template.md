@@ -21,7 +21,8 @@
      paste its "Self-review" block here, replacing this comment. The block carries a
      hidden "pr-review: sha=..." marker for the commit you reviewed. The "Self-review"
      check fails and blocks merge when the block is missing or the sha no longer
-     matches the PR head, so re-run the review after every push. -->
+     matches the PR head, so re-run the review after every push that changes a patch; a
+     rebase that leaves every patch unchanged only restamps the sha. -->
 
 - [ ] Tests added/updated for the new behaviour
 - [ ] No secrets, `.env`, or debug output in the diff
