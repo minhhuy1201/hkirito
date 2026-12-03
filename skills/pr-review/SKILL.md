@@ -44,7 +44,8 @@ See [references/checklist.md](references/checklist.md) for the full printable ch
 
    This marker is what the optional pre-push gate (`hooks/pre-push-review-gate.sh` in the harness)
    checks. Do NOT write it on Request changes. Any new commit after this changes
-   HEAD and invalidates the marker, so re-run the review before pushing again.
+   HEAD and invalidates the marker, so re-run the review before pushing again. A rebase that
+   leaves every patch unchanged only restamps the sha (`review-loop`, "Restamp after a rebase").
 
 6. **Emit the PR self-review block.** Right after step 5, print the block below with
    the same SHA (`git rev-parse HEAD`, full 40 characters) and the real counts, and
