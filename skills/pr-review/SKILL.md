@@ -54,8 +54,8 @@ See [references/checklist.md](references/checklist.md) for the full printable ch
    `[x] Tests` means the local tests, lint, and typecheck you ran - the PR's own
    checks cover CI. The HTML comment is machine-read by the `PR Self-review` workflow
    (`.github/workflows/pr-self-review.yml`), which fails the PR when the block is
-   missing or the SHA no longer matches the PR head. After any new push, re-run the
-   review and replace the block. When opening the PR, fill every section of
+   missing or the SHA no longer matches the PR head. After a push that changes a patch,
+   re-run the review and replace the block; a clean rebase only restamps the sha (step 5). When opening the PR, fill every section of
    `.github/pull_request_template.md` - `gh pr create --body` replaces the template
    rather than applying it.
 
