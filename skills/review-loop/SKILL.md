@@ -129,6 +129,8 @@ Run `git commit` and `git push` as separate Bash calls: a project push gate comp
 
 When the PR is already open, every push moves the PR head. After the gate passes on the new `HEAD` and before the push, replace the `<!-- pr-review: sha=... -->` block in the PR body with the new `## Self-review` block (`gh pr edit <n> --body-file <file>`, keeping the rest of the body). After the push, confirm with `gh pr view <n> --json body,headRefOid` that the body's sha is a prefix of `headRefOid`.
 
+**Restamp after a rebase.** When the user rebases or force-pushes a reviewed branch and asks to update the sha, run `git range-diff <old-base>..<reviewed-sha> <new-base>..HEAD`. When every line is `=`, the reviewed patches are unchanged: write the marker and the PR body's `## Self-review` sha for the new `HEAD` with no review round, and cite the range-diff in the reply. The user's request is the approval. Any `!` line gets an incremental round over those commits only. When the permission classifier blocks the marker write, hand the user the exact command to run.
+
 ## Reviewer prompt
 
 Used for every round. Build it in this order - static instructions first, then the fixed spec, then per-round data, so the prompt prefix stays stable across rounds (caching is a prefix match):
