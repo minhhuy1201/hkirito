@@ -1,9 +1,37 @@
 #!/usr/bin/env bash
-# Git pre-commit hook: blocks commits made by Claude Code (CLAUDECODE=1) until /tidy has run on the staged diff.
+# Git pre-commit hook: blocks commits made by Claude Code (CLAUDECODE=1) on a protected branch, on a badly
+# named branch, with an added em dash outside vendored trees, or before /tidy has run on the staged diff.
 # Human commits pass. Copy to .git/hooks/pre-commit, or call this file from Husky's .husky/pre-commit.
 set -euo pipefail
 
 [ "${CLAUDECODE:-}" = "1" ] || exit 0
+
+branch=$(git symbolic-ref --short -q HEAD || echo HEAD)
+
+if [ "$branch" != "HEAD" ]; then
+  case "$branch" in
+    main|master|develop|dev)
+      echo "Blocked: commit on protected branch '$branch'. Run: git switch -c <type>/<kebab-description>" >&2
+      exit 1
+      ;;
+  esac
+  branch_re='^(feat|fix|refactor|chore|docs|test|perf|build|ci)/[a-z0-9]+(-[a-z0-9]+)*$'
+  if ! [[ "$branch" =~ $branch_re ]]; then
+    echo "Blocked: branch '$branch' is not named <type>/<kebab-case-description> (type: feat, fix, refactor, chore, docs, test, perf, build, ci). Run: git branch -m <type>/<kebab-description>" >&2
+    exit 1
+  fi
+fi
+
+# An em dash in an added line breaks the plain-hyphen rule. Files with the kirito-vendored attribute are
+# upstream copies, so they are skipped.
+dash=$(printf '\xe2\x80\x94')
+# One rename-aware diff, so a moved file only counts its changed lines.
+offender=$(git diff --cached -U0 -M --diff-filter=ACMR -- ':/' ':(exclude,attr:kirito-vendored)' \
+  | awk -v dash="$dash" '/^\+\+\+ /{file=substr($0,7); next} /^\+/ && index($0,dash){print file; exit}')
+if [ -n "$offender" ]; then
+  echo "Blocked: em dash in an added line of $offender. Use a plain hyphen '-' instead." >&2
+  exit 1
+fi
 
 current=$(git diff --cached | sha256sum | cut -d' ' -f1)
 marked=$(cat "$(git rev-parse --absolute-git-dir)/kirito-tidy" 2>/dev/null || true)

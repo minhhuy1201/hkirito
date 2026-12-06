@@ -69,7 +69,7 @@ In this order, and do not skip a step because no hook enforces it:
 2. Code matches the spec and plan as amended by the decision log (`docs/decisions/<feature>.md`), and every decision that changed the spec or plan during the work has an entry there.
 3. Stage the change, then run `tidy`. It prints `done`, plus any offers to encode a constraint comment. Relay the offers to the user; they do not block the commit.
 4. Check the branch with `git rev-parse --abbrev-ref HEAD`. On `main`, `master`, `develop`, or `dev`, propose a branch name `<type>/<kebab-description>` and switch before committing.
-5. Commit with `caveman:caveman-commit` when available, otherwise a Conventional Commits message: `<type>(<scope>): <description>`, lowercase, imperative, at most 72 characters.
+5. Commit with the `caveman-commit` skill (`caveman:caveman-commit` when it comes from the caveman plugin) when available, otherwise a Conventional Commits message: `<type>(<scope>): <description>`, lowercase, imperative, at most 72 characters.
 6. After the commit, print this line every time, with no condition: "Retro runs by itself from the auto retro hook when it is wired; otherwise run `/retro` if the user corrected you or you searched long this session."
 
 A commit gate may also block step 5 when `tidy` has not run on the staged diff (see `README.md`). The steps above work without it.

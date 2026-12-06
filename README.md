@@ -195,6 +195,7 @@ These load only when you type them (`disable-model-invocation`):
 | `/create-formal-verification-skill`, `/maintain-formal-verification-skill` | Set up formal verification for a project and keep it in line with the code |
 | `/sharpen` | Makes a task deeper, not bigger, then rewrites the prompt |
 | `/correct` | Finds the mistakes agents keep repeating in a repo and makes each one impossible |
+| `/no-prose` | Audits the prose agents read, turns each enforceable rule into a check, prunes what is left by a rule written in advance, and reports bytes before and after |
 | `/wait-what` | Re-explains the last answer in plain terms |
 | `/to-questionnaire` | Turns an open decision into a questionnaire for someone else to fill in |
 | `/wizard` | Generates a script that walks a human through manual steps |
@@ -242,7 +243,7 @@ Pick one:
 | Gate | Where it works | Setup |
 |---|---|---|
 | Claude hook | Machines where Claude hooks are allowed | Merge `hooks/settings-snippet.json` into `hooks.PreToolUse` in `~/.claude/settings.json`, and replace `/ABSOLUTE/PATH/TO/hkirito`. Needs `python3` and `sha256sum`. |
-| Git hook | Machines where Claude hooks are blocked | `cp ~/hkirito/githooks/pre-commit .git/hooks/pre-commit` (with Husky, call it from `.husky/pre-commit`). It checks only when `CLAUDECODE=1`, so commits made by people go through. |
+| Git hook | Machines where Claude hooks are blocked | `cp ~/hkirito/githooks/pre-commit ~/hkirito/githooks/commit-msg .git/hooks/` (with Husky, call them from `.husky/pre-commit` and `.husky/commit-msg`). `pre-commit` blocks protected branches, bad branch names, an added em dash, and a missing `/tidy`; `commit-msg` blocks a bad subject or an em dash. The em-dash check skips files with the git attribute `kirito-vendored` (set in this repo's `.gitattributes` for upstream copies). They check only when `CLAUDECODE=1`, so commits made by people go through. Test: `bash hooks/tests/commit-rules.test.sh`. |
 
 </details>
 

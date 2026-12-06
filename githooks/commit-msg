@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Git commit-msg hook: blocks commit messages from Claude Code (CLAUDECODE=1) whose subject is not an
+# English Conventional Commit, is longer than 72 chars, or ends with a period, and any message that
+# contains an em dash. Human commits pass. Copy to .git/hooks/commit-msg.
+set -euo pipefail
+
+[ "${CLAUDECODE:-}" = "1" ] || exit 0
+
+message=$(grep -v '^#' "$1" || true)
+subject=$(printf '%s\n' "$message" | sed -n '/./{p;q;}')
+
+dash=$(printf '\xe2\x80\x94')
+if printf '%s' "$message" | grep -q "$dash"; then
+  echo "Blocked: em dash in the commit message. Use a plain hyphen '-' instead." >&2
+  exit 1
+fi
+
+case "$subject" in
+  "Merge "*|'Revert "'*|"fixup!"*|"squash!"*) exit 0 ;;
+esac
+
+subject_re='^(feat|fix|refactor|chore|docs|test|perf|build|ci|style|revert)(\((api|ui|auth|db|config|deps|core|infra)\))?!?: [a-z0-9]'
+format_help="Use English Conventional Commits: <type>(<scope>): <description>, lowercase, imperative, at most 72 chars, no trailing period. Scope is optional: api, ui, auth, db, config, deps, core, infra."
+
+if ! [[ "$subject" =~ $subject_re ]]; then
+  echo "Blocked: commit subject '$subject' is not a Conventional Commit. $format_help" >&2
+  exit 1
+fi
+if [ "${#subject}" -gt 72 ]; then
+  echo "Blocked: commit subject is ${#subject} chars, over 72. $format_help" >&2
+  exit 1
+fi
+if [ "${subject%.}" != "$subject" ]; then
+  echo "Blocked: commit subject ends with a period. $format_help" >&2
+  exit 1
+fi
