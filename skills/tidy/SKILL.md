@@ -31,4 +31,4 @@ Clean the staged diff. Work inline: no subagent, no report. The output is `done`
 
 An offer does not block the commit. When the user approves one, add the encoding, delete the comment, stage both, and run `tidy` again.
 
-Commit messages are not tidy's job: use `caveman:caveman-commit` for them.
+Commit messages are not tidy's job: use the `caveman-commit` skill for them (`caveman:caveman-commit` when it comes from the caveman plugin).
