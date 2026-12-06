@@ -1,0 +1,181 @@
+#!/usr/bin/env bash
+# Builds a throwaway git repo with githooks/pre-commit and githooks/commit-msg installed, then checks
+# that Claude's commits (CLAUDECODE=1) are blocked on a protected branch, a badly named branch, a bad
+# subject, and an added em dash outside vendored trees - and that human commits (CLAUDECODE unset)
+# always pass. Also pipes PreToolUse payloads into hooks/commit-gate.sh.
+# Usage: bash hooks/tests/commit-rules.test.sh
+set -uo pipefail
+
+root="$(cd "$(dirname "$0")/../.." && pwd)"
+dash=$(printf '\xe2\x80\x94')
+
+failures=0
+pass() { echo "ok   $1"; }
+fail() { echo "FAIL $1"; failures=$((failures + 1)); }
+
+tmp="$(mktemp -d)"
+trap 'rm -r "$tmp"' EXIT
+
+repo="$tmp/repo"
+mkdir "$repo"
+git -C "$repo" init -q -b main
+git -C "$repo" config user.email t@example.com
+git -C "$repo" config user.name t
+git -C "$repo" config commit.gpgsign false
+mkdir -p "$repo/.git/hooks"
+cp "$root/githooks/pre-commit" "$root/githooks/commit-msg" "$repo/.git/hooks/" 2>/dev/null
+chmod +x "$repo/.git/hooks/"* 2>/dev/null
+mkdir -p "$repo/skills/archify"
+printf 'skills/archify/** kirito-vendored\n' > "$repo/.gitattributes"
+echo base > "$repo/README"
+git -C "$repo" add -A
+CLAUDECODE= git -C "$repo" commit -q -m "chore: init"
+
+init=$(git -C "$repo" rev-parse HEAD)
+
+# Puts the repo back on a clean main at the initial commit, so each case starts from the same state.
+restore() {
+  git -C "$repo" checkout -q --detach 2>/dev/null
+  git -C "$repo" reset -q --hard "$init" 2>/dev/null
+  git -C "$repo" branch -q -f main "$init"
+  git -C "$repo" checkout -q main
+}
+
+# Marks the staged diff as tidied, the way /tidy does.
+mark_tidy() {
+  git -C "$repo" diff --cached | sha256sum | cut -d' ' -f1 > "$(git -C "$repo" rev-parse --absolute-git-dir)/kirito-tidy"
+}
+
+# expect <blocked|pass> <label> <CLAUDECODE value> <branch> <file> <content> <message>
+attempt() {
+  local want="$1" label="$2" cc="$3" branch="$4" file="$5" content="$6" msg="$7"
+  git -C "$repo" checkout -q -B "$branch" main 2>/dev/null || git -C "$repo" checkout -q "$branch"
+  mkdir -p "$repo/$(dirname "$file")"
+  printf '%s\n' "$content" > "$repo/$file"
+  git -C "$repo" add -A
+  mark_tidy
+  local status=0
+  CLAUDECODE="$cc" git -C "$repo" commit -q -m "$msg" >/dev/null 2>"$tmp/err" || status=$?
+  if [ "$want" = blocked ] && [ "$status" != 0 ]; then
+    pass "$label"
+  elif [ "$want" = pass ] && [ "$status" = 0 ]; then
+    pass "$label"
+  else
+    fail "$label (exit $status, wanted $want): $(head -c 200 "$tmp/err")"
+  fi
+  restore
+}
+
+good="docs/ok-branch"
+msg="docs(core): add rule"
+
+# Branch rules
+for b in main master develop dev; do
+  attempt blocked "Claude commit on $b is blocked" 1 "$b" a.txt x "$msg"
+done
+attempt blocked "bad branch name is blocked (no type)" 1 "my-branch" a.txt x "$msg"
+attempt blocked "bad branch name is blocked (uppercase)" 1 "docs/Bad" a.txt x "$msg"
+attempt blocked "bad branch name is blocked (underscore)" 1 "docs/bad_name" a.txt x "$msg"
+attempt pass "docs/x-y passes" 1 "docs/x-y" a.txt x "$msg"
+attempt pass "human commit on main passes" "" main a.txt x "Whatever subject."
+attempt pass "human commit on bad branch name passes" "" "my-branch" a.txt x "Whatever subject."
+
+# Em dash in added lines
+attempt blocked "em dash in an owned file is blocked" 1 "$good" a.txt "a $dash b" "$msg"
+attempt pass "em dash in a kirito-vendored file passes" 1 "$good" skills/archify/a.txt "a $dash b" "$msg"
+attempt pass "em dash in a human commit passes" "" "$good" a.txt "a $dash b" "$msg"
+
+# Removing a line that has an em dash is not an added line.
+git -C "$repo" checkout -q -B "$good" main
+printf 'old %s line\n' "$dash" > "$repo/old.txt"
+git -C "$repo" add -A
+CLAUDECODE= git -C "$repo" commit -q -m "chore: seed dash file"
+git -C "$repo" branch -f main "$good"
+printf 'clean line\n' > "$repo/old.txt"
+git -C "$repo" add -A
+mark_tidy
+if CLAUDECODE=1 git -C "$repo" commit -q -m "docs(core): drop dash" >/dev/null 2>"$tmp/err"; then
+  pass "removing an em dash line passes"
+else
+  fail "removing an em dash line passes: $(head -c 200 "$tmp/err")"
+fi
+git -C "$repo" branch -f main "$good"
+git -C "$repo" checkout -q main
+
+# Commit subjects
+attempt pass "good subject passes" 1 "$good" a.txt x "feat(api): add thing"
+attempt pass "good subject without scope passes" 1 "$good" a.txt x "fix: handle empty input"
+attempt pass "breaking marker passes" 1 "$good" a.txt x "feat(db)!: drop column"
+attempt blocked "wrong type is blocked" 1 "$good" a.txt x "feature: add thing"
+attempt blocked "bad scope is blocked" 1 "$good" a.txt x "feat(web): add thing"
+attempt blocked "uppercase first letter is blocked" 1 "$good" a.txt x "feat: Add thing"
+attempt blocked "trailing period is blocked" 1 "$good" a.txt x "feat: add thing."
+attempt blocked "subject over 72 chars is blocked" 1 "$good" a.txt x "feat: $(printf 'a%.0s' $(seq 1 70))"
+attempt pass "subject of exactly 72 chars passes" 1 "$good" a.txt x "feat: $(printf 'a%.0s' $(seq 1 66))"
+attempt blocked "em dash in the message is blocked" 1 "$good" a.txt x "feat: add $dash thing"
+attempt blocked "em dash in the message body is blocked" 1 "$good" a.txt x "$(printf 'feat: add thing\n\nbody %s here' "$dash")"
+attempt pass "Merge subject passes" 1 "$good" a.txt x "Merge branch 'x' into y"
+attempt pass "Revert subject passes" 1 "$good" a.txt x 'Revert "feat: add thing"'
+attempt pass "fixup subject passes" 1 "$good" a.txt x "fixup! feat: add thing"
+attempt pass "squash subject passes" 1 "$good" a.txt x "squash! feat: add thing"
+attempt pass "human commit with a bad subject passes" "" "$good" a.txt x "Add thing."
+
+# commit-msg ignores comment lines
+msgfile="$tmp/msg"
+printf 'feat: add thing\n# a comment with %s dash\n' "$dash" > "$msgfile"
+if CLAUDECODE=1 bash "$root/githooks/commit-msg" "$msgfile" 2>/dev/null; then
+  pass "comment lines in the message are ignored"
+else
+  fail "comment lines in the message are ignored"
+fi
+
+# Each error names the fix
+for pair in \
+  "main|a.txt|x|$msg|branch" \
+  "docs/Bad|a.txt|x|$msg|<type>/" \
+  "$good|a.txt|a $dash b|$msg|hyphen" \
+  "$good|a.txt|x|feature: add thing|Conventional"; do
+  IFS='|' read -r b f c m want <<<"$pair"
+  git -C "$repo" checkout -q -B "$b" main 2>/dev/null || git -C "$repo" checkout -q "$b"
+  printf '%s\n' "$c" > "$repo/$f"
+  git -C "$repo" add -A
+  mark_tidy
+  CLAUDECODE=1 git -C "$repo" commit -q -m "$m" >/dev/null 2>"$tmp/err"
+  if grep -qi -- "$want" "$tmp/err"; then
+    pass "error for '$b' / '$m' names the fix ($want)"
+  else
+    fail "error for '$b' / '$m' names the fix ($want): $(head -c 200 "$tmp/err")"
+  fi
+  restore
+done
+
+# PreToolUse gate: hooks/commit-gate.sh
+gate="$root/hooks/commit-gate.sh"
+run_gate() { # <branch> <command> <tidy: yes|no>
+  git -C "$repo" checkout -q -B "$1" main 2>/dev/null || git -C "$repo" checkout -q "$1"
+  echo gate > "$repo/gate.txt"
+  git -C "$repo" add -A
+  if [ "$3" = yes ]; then mark_tidy; else rm -f "$(git -C "$repo" rev-parse --absolute-git-dir)/kirito-tidy"; fi
+  payload=$(CMD="$2" CWD="$repo" python3 -c 'import json,os; print(json.dumps({"tool_input":{"command":os.environ["CMD"]},"cwd":os.environ["CWD"]}))')
+  gate_err=$(printf '%s' "$payload" | bash "$gate" 2>&1 >/dev/null)
+  gate_status=$?
+  restore
+}
+
+for b in main master develop dev; do
+  run_gate "$b" 'git commit -m "docs: x"' yes
+  if [ "$gate_status" = 2 ]; then pass "gate blocks $b with exit 2"; else fail "gate blocks $b with exit 2 (exit $gate_status)"; fi
+done
+run_gate "my-branch" 'git commit -m "docs: x"' yes
+if [ "$gate_status" = 2 ] && printf '%s' "$gate_err" | grep -q '<type>/'; then pass "gate blocks a bad branch name and names the fix"; else fail "gate blocks a bad branch name and names the fix (exit $gate_status)"; fi
+run_gate "$good" 'git commit -m "docs: x"' yes
+if [ "$gate_status" = 0 ]; then pass "gate passes a good branch with a tidy marker"; else fail "gate passes a good branch with a tidy marker (exit $gate_status): $gate_err"; fi
+run_gate "$good" 'git commit -m "docs: x"' no
+if [ "$gate_status" = 2 ]; then pass "gate still blocks a missing tidy marker"; else fail "gate still blocks a missing tidy marker (exit $gate_status)"; fi
+run_gate main 'git checkout -b docs/new-one && git commit -m "docs: x"' yes
+if [ "$gate_status" = 0 ]; then pass "gate lets a command that creates the branch first through"; else fail "gate lets a command that creates the branch first through (exit $gate_status): $gate_err"; fi
+run_gate main 'git status' no
+if [ "$gate_status" = 0 ]; then pass "gate ignores non-commit commands"; else fail "gate ignores non-commit commands (exit $gate_status)"; fi
+
+echo
+[ "$failures" = 0 ] && echo "all passed" || { echo "$failures failed"; exit 1; }
