@@ -23,7 +23,7 @@ Sort each claim, not each file, into one class:
 
 ## 2. Enforce first, then delete
 
-Follow `skills/correct` for the order of levels (architecture, types, lint, test, docs last). Do not restate that order here.
+Follow `skills/correct` for the order of levels.
 
 1. Delete each claim that restates code.
 2. Turn each enforceable claim into a check. A lint or hook error names the fix. Make the check fail on a real violation from the repo's history or a fresh one, and show that failure, before you delete the prose. Leave no prose beside the check that replaces it.

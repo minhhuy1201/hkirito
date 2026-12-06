@@ -6,7 +6,7 @@ set -euo pipefail
 
 [ "${CLAUDECODE:-}" = "1" ] || exit 0
 
-branch=$(git rev-parse --abbrev-ref HEAD)
+branch=$(git symbolic-ref --short -q HEAD || echo HEAD)
 
 if [ "$branch" != "HEAD" ]; then
   case "$branch" in
@@ -31,7 +31,7 @@ while IFS= read -r -d '' file; do
     echo "Blocked: em dash in an added line of $file. Use a plain hyphen '-' instead." >&2
     exit 1
   fi
-done < <(git diff --cached --name-only --diff-filter=AM -z)
+done < <(git diff --cached --name-only --diff-filter=ACMR -z)
 
 current=$(git diff --cached | sha256sum | cut -d' ' -f1)
 marked=$(cat "$(git rev-parse --absolute-git-dir)/kirito-tidy" 2>/dev/null || true)

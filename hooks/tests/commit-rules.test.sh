@@ -120,6 +120,40 @@ attempt pass "fixup subject passes" 1 "$good" a.txt x "fixup! feat: add thing"
 attempt pass "squash subject passes" 1 "$good" a.txt x "squash! feat: add thing"
 attempt pass "human commit with a bad subject passes" "" "$good" a.txt x "Add thing."
 
+# First commit in a new repo (unborn branch) is judged by its name, not aborted
+fresh="$tmp/fresh"
+mkdir "$fresh"
+git -C "$fresh" init -q -b feat/first
+git -C "$fresh" config user.email t@example.com
+git -C "$fresh" config user.name t
+git -C "$fresh" config commit.gpgsign false
+mkdir -p "$fresh/.git/hooks"
+cp "$root/githooks/pre-commit" "$root/githooks/commit-msg" "$fresh/.git/hooks/"
+echo a > "$fresh/a.txt"
+git -C "$fresh" add -A
+git -C "$fresh" diff --cached | sha256sum | cut -d' ' -f1 > "$fresh/.git/kirito-tidy"
+if CLAUDECODE=1 git -C "$fresh" commit -q -m "chore: init" >/dev/null 2>"$tmp/err"; then
+  pass "first commit on a well-named unborn branch passes"
+else
+  fail "first commit on a well-named unborn branch passes: $(head -c 200 "$tmp/err")"
+fi
+
+# Renamed file with an added em dash is scanned
+git -C "$repo" checkout -q -B "$good" main
+seq 1 30 > "$repo/ren-src.txt"
+git -C "$repo" add -A
+CLAUDECODE= git -C "$repo" commit -q -m "chore: seed rename source"
+git -C "$repo" mv ren-src.txt ren-dst.txt
+printf 'a %s b\n' "$dash" >> "$repo/ren-dst.txt"
+git -C "$repo" add -A
+mark_tidy
+if CLAUDECODE=1 git -C "$repo" commit -q -m "docs(core): rename" >/dev/null 2>"$tmp/err"; then
+  fail "em dash added in a renamed file is blocked"
+else
+  pass "em dash added in a renamed file is blocked"
+fi
+restore
+
 # commit-msg ignores comment lines
 msgfile="$tmp/msg"
 printf 'feat: add thing\n# a comment with %s dash\n' "$dash" > "$msgfile"
@@ -174,6 +208,10 @@ run_gate "$good" 'git commit -m "docs: x"' no
 if [ "$gate_status" = 2 ]; then pass "gate still blocks a missing tidy marker"; else fail "gate still blocks a missing tidy marker (exit $gate_status)"; fi
 run_gate main 'git checkout -b docs/new-one && git commit -m "docs: x"' yes
 if [ "$gate_status" = 0 ]; then pass "gate lets a command that creates the branch first through"; else fail "gate lets a command that creates the branch first through (exit $gate_status): $gate_err"; fi
+run_gate main 'git switch -c Bad_Name && git commit -m "docs: x"' yes
+if [ "$gate_status" = 2 ]; then pass "gate checks the name of a branch the command creates"; else fail "gate checks the name of a branch the command creates (exit $gate_status)"; fi
+run_gate main 'git checkout -b main && git commit -m "docs: x"' yes
+if [ "$gate_status" = 2 ]; then pass "gate blocks a created branch that has a protected name"; else fail "gate blocks a created branch that has a protected name (exit $gate_status)"; fi
 run_gate main 'git status' no
 if [ "$gate_status" = 0 ]; then pass "gate ignores non-commit commands"; else fail "gate ignores non-commit commands (exit $gate_status)"; fi
 

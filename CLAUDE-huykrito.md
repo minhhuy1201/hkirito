@@ -11,7 +11,7 @@ Resume only on `override <rule name>` (once) or `override <rule name> for sessio
 ## General
 
 - Reply in Vietnamese in chat; write everything else in English - code, comments, commit messages, PR bodies, docs, specs, plans - unless a project rule says otherwise. Explainers and reports built for the user to read (archify pages, artifacts) are in Vietnamese too; docs shipped in the repo stay English.
-- Join clauses with a plain hyphen (-), never an em dash.
+- Join clauses with a plain hyphen (-), never an em dash (check: `githooks/pre-commit`, `githooks/commit-msg`).
 - Weigh technical decisions on quality, simplicity, robustness, scalability, and long-term maintainability, ahead of development cost.
 - **Explain code suggestions concisely; summarise thoroughly** - the user reviews by reading the summary.
 - **Define domain terms at first use** - in chat, explain each domain term (ad set, placement, proxy) in one plain sentence with a concrete example the first time a reply uses it; the user otherwise has to stop and ask.
@@ -66,12 +66,11 @@ Comment only what naming and structure can't already convey: non-obvious reasons
 
 ## Git
 
-- **Protected branches** (gate) - check the branch before every commit, amend, and follow-up. On `main`, `master`, `develop`, or `dev`, stop, propose a branch name, switch, then commit.
-- **Branch names** - `<type>/<kebab-case-description>`, such as `fix/track-player-url`.
-- **Commit subjects and PR titles** - `<type>(<scope>): <description>`, lowercase, imperative, no trailing period, at most 72 chars. Types: `feat`, `fix`, `refactor`, `chore`, `docs`, `test`, `perf`, `build`, `ci`.
+- **Protected branches** (gate) - check the branch before every commit, amend, and follow-up. On `main`, `master`, `develop`, or `dev`, stop, propose a branch name, switch, then commit (check: `githooks/pre-commit`, `hooks/commit-gate.sh`).
+- **Branch names** - `<type>/<kebab-case-description>`, such as `fix/track-player-url` (check: `githooks/pre-commit`, `hooks/commit-gate.sh`).
+- **Commit subjects and PR titles** - `<type>(<scope>): <description>`, lowercase, imperative, no trailing period, at most 72 chars. Types: `feat`, `fix`, `refactor`, `chore`, `docs`, `test`, `perf`, `build`, `ci` (check: `githooks/commit-msg`).
 - **Scope is optional** - include one when a single area dominates, drawn from `api`, `ui`, `auth`, `db`, `config`, `deps`, `core`, `infra`. Omit it otherwise, and keep type words (`docs`, `test`, `build`, `ci`) out of the scope slot.
 - **Draft commit messages with `caveman:caveman-commit`** - invoke it before every `git commit`, amends and follow-ups included: terse subject, body only for a non-obvious why; the format rule above still governs.
-
 - **Follow precedent for repeat PR kinds** - before opening a release, hotfix, or backport PR, read the last 2-3 merged PRs of that kind (`gh pr list --state merged --search ...`) and copy their shape: base branch, cut point, cherry-pick style, labels. Precedent wins over a doc line. The PR carries only the commits the user names.
 - **Don't watch CI/CD** - after a push or `gh pr create`, stop at the PR link: no polling `gh pr checks`, no waiting on a GitHub Actions run, no background loop for it. The user reads CI on GitHub themselves, so watching only burns tokens. Look at a run only when the user asks.
 - **PR bodies fill the repo's template** - before `gh pr create`, read `.github/pull_request_template.md` (or `.github/PULL_REQUEST_TEMPLATE/`) and fill in every section and checkbox it defines, in the same terse style. `--body` replaces the template outright instead of appending to it, so a hand-written body silently drops whatever the team encoded there. Leave a box unticked and say why rather than tick one that is not true. Before writing or rewriting any PR body (`gh pr create`, `gh pr edit --body` / `--body-file`), invoke `pr-sketch` - it decides whether the change needs a sketch.

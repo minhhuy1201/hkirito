@@ -13,21 +13,24 @@ printf '%s' "$command" | grep -Eq '(^|[;&|(]|&&)[[:space:]]*git[[:space:]]+(-[^ 
 
 git_dir=$(git -C "${cwd:-.}" rev-parse --git-dir 2>/dev/null) || exit 0
 
-# A command that creates the branch first (git checkout -b ... && git commit) is judged by the git hook,
-# since HEAD still names the old branch here.
-if ! printf '%s' "$command" | grep -Eq 'git[[:space:]]+(checkout[[:space:]]+-[bB]|switch[[:space:]]+(-c|-C|--create|--force-create))([[:space:]]|$)'; then
-  branch=$(git -C "${cwd:-.}" rev-parse --abbrev-ref HEAD 2>/dev/null || true)
-  case "$branch" in
-    main|master|develop|dev)
-      echo "Blocked: commit on protected branch '$branch'. Run: git switch -c <type>/<kebab-description>" >&2
-      exit 2
-      ;;
-  esac
-  branch_re='^(feat|fix|refactor|chore|docs|test|perf|build|ci)/[a-z0-9]+(-[a-z0-9]+)*$'
-  if [ -n "$branch" ] && [ "$branch" != "HEAD" ] && ! [[ "$branch" =~ $branch_re ]]; then
-    echo "Blocked: branch '$branch' is not named <type>/<kebab-case-description> (type: feat, fix, refactor, chore, docs, test, perf, build, ci). Run: git branch -m <type>/<kebab-description>" >&2
+# A command that creates the branch first (git checkout -b ... && git commit) commits on that new branch,
+# so judge its name. Otherwise judge HEAD.
+create_re='git[[:space:]]+(checkout[[:space:]]+-[bB]|switch[[:space:]]+(-c|-C|--create|--force-create))[[:space:]]+([^[:space:];&|]+)'
+if [[ "$command" =~ $create_re ]]; then
+  branch="${BASH_REMATCH[3]//[\"\']/}"
+else
+  branch=$(git -C "${cwd:-.}" symbolic-ref --short -q HEAD 2>/dev/null || true)
+fi
+case "$branch" in
+  main|master|develop|dev)
+    echo "Blocked: commit on protected branch '$branch'. Run: git switch -c <type>/<kebab-description>" >&2
     exit 2
-  fi
+    ;;
+esac
+branch_re='^(feat|fix|refactor|chore|docs|test|perf|build|ci)/[a-z0-9]+(-[a-z0-9]+)*$'
+if [ -n "$branch" ] && ! [[ "$branch" =~ $branch_re ]]; then
+  echo "Blocked: branch '$branch' is not named <type>/<kebab-case-description> (type: feat, fix, refactor, chore, docs, test, perf, build, ci). Run: git branch -m <type>/<kebab-description>" >&2
+  exit 2
 fi
 
 current=$(git -C "${cwd:-.}" diff --cached | sha256sum | cut -d' ' -f1)
