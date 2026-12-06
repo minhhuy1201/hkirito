@@ -12,6 +12,7 @@ Skills and output styles in this repo are copied from, or adapted from, the proj
 - Synced at commit `7739eae`: the fresh-context line in `grilling`, `research`, `improve-codebase-architecture`, `codebase-design`; plus the idea from `implement-spec` at `a496f55` (a fresh implementer per ticket) in the `feature` route's delegate mode
 - Synced at commit `2b7ab8c`: the bold-terms rule and example in `domain-modeling/GLOSSARY-FORMAT.md` (copied)
 - Synced at commit `fe3b143`: the "When a decision changes" section of `domain-modeling/ADR-FORMAT.md`, which also drops the optional Status frontmatter (copied). Reviewed up to `fe3b143` and not taken: the optional Parent section in `to-tickets` (hkirito tickets are files with no parent issue), commit-before-review in `implement` (hkirito reviews only at the PR), the sub-issue frontier query in `setup-matt-pocock-skills`, and the in-progress `perfect-docs`
+- Synced at commit `3e16bfa`: the dated, may-be-stale opening in `handoff`; `grilling` waits for sub-agent facts before asking downstream questions (the "don't block" clause is removed); `improve-codebase-architecture` loads `grilling` and `domain-modeling` together; `prototype` and `wayfinder` defer to the branch files and the `prototype` skill instead of summarizing them; the `tput` fallbacks in `wizard/template.sh`; and the orphaned `GLOSSARY-FORMAT.md` removed from `learn` (all copied). Reviewed up to `3e16bfa` and not taken: the uncommitted-work diff in `code-review` (`review-loop` reviews committed tree snapshots), the delegate-everything, PR-body rewrite, and review-report comments in `implement-spec` (the `pr` route and `review-loop` own those), the spec fetch in `implement`, the `setup-matt-pocock-skills` and `ask-matt` changes, the retro wording tweak, and the bounded-context link in `domain-modeling`
 
 ## cursor/plugins, pstack
 
@@ -23,7 +24,7 @@ Skills and output styles in this repo are copied from, or adapted from, the proj
 - Re-ported at commit `ab1f702`: `interrogate` (one fresh worktree adversary, findings proven by a run, references removed)
 - Idea from `93b916d4`: offer to encode constraint comments as a type, assert, test, or lint rule (`no-comments`) in `tidy`
 - Synced at commit `bf0c7cd8`: `sharpen` (its last line now asks for prototypes of choices an experiment can settle)
-- `statechart` stays at `9580c23`. Upstream later ported its scripts to TypeScript (`34b1b7c9`), fixed them (`bf0c7cd8`, `0b46ec39`), added a Lean 4 mode (`4d5593ed`), and tightened its prose (`eb55343a`); none of that is synced. Other pstack changes reviewed up to `43fc4fd5`
+- `statechart` stays at `9580c23`. Upstream later ported its scripts to TypeScript (`34b1b7c9`), fixed them (`bf0c7cd8`, `0b46ec39`), added a Lean 4 mode (`4d5593ed`), and tightened its prose (`eb55343a`); none of that is synced. Other pstack changes reviewed up to `aa9d1dfe`; not taken there: `no-prose` and the eval playbook controls (both rely on the multi-model `arena` skill hkirito does not have)
 - Ideas from `ab1f702`: restate the goal (`poteto-mode`) in `kirito-mode`, must-fix needs evidence (Autopilot playbooks) in `review-loop`, write the decision before measuring (`principle-explain-the-number`) in the `bug` route
 
 ## tt-a1i/archify
