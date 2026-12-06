@@ -25,13 +25,13 @@ fi
 # An em dash in an added line breaks the plain-hyphen rule. Files with the kirito-vendored attribute are
 # upstream copies, so they are skipped.
 dash=$(printf '\xe2\x80\x94')
-while IFS= read -r -d '' file; do
-  [ "$(git check-attr kirito-vendored -- "$file" | sed 's/.*: //')" = "set" ] && continue
-  if git diff --cached -U0 -- "$file" | grep -v '^+++' | grep -q "^+.*$dash"; then
-    echo "Blocked: em dash in an added line of $file. Use a plain hyphen '-' instead." >&2
-    exit 1
-  fi
-done < <(git diff --cached --name-only --diff-filter=ACMR -z)
+# One rename-aware diff, so a moved file only counts its changed lines.
+offender=$(git diff --cached -U0 -M --diff-filter=ACMR -- ':/' ':(exclude,attr:kirito-vendored)' \
+  | awk -v dash="$dash" '/^\+\+\+ /{file=substr($0,7); next} /^\+/ && index($0,dash){print file; exit}')
+if [ -n "$offender" ]; then
+  echo "Blocked: em dash in an added line of $offender. Use a plain hyphen '-' instead." >&2
+  exit 1
+fi
 
 current=$(git diff --cached | sha256sum | cut -d' ' -f1)
 marked=$(cat "$(git rev-parse --absolute-git-dir)/kirito-tidy" 2>/dev/null || true)

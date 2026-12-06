@@ -16,7 +16,9 @@ git_dir=$(git -C "${cwd:-.}" rev-parse --git-dir 2>/dev/null) || exit 0
 # A command that creates the branch first (git checkout -b ... && git commit) commits on that new branch,
 # so judge its name. Otherwise judge HEAD.
 create_re='git[[:space:]]+(checkout[[:space:]]+-[bB]|switch[[:space:]]+(-c|-C|--create|--force-create))[[:space:]]+([^[:space:];&|]+)'
-if [[ "$command" =~ $create_re ]]; then
+# Only the part before the commit counts: a later `git switch -c` or text in the message does not.
+before_commit=$(printf '%s' "$command" | sed -E 's/(^|[;&|(])[[:space:]]*git[[:space:]]+(-[^ ]+[[:space:]]+)*commit([[:space:]].*)?$//')
+if [[ "$before_commit" =~ $create_re ]]; then
   branch="${BASH_REMATCH[3]//[\"\']/}"
 else
   branch=$(git -C "${cwd:-.}" symbolic-ref --short -q HEAD 2>/dev/null || true)

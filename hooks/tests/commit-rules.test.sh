@@ -154,6 +154,21 @@ else
 fi
 restore
 
+# Pure rename of a file that already has an em dash is not an added em dash
+git -C "$repo" checkout -q -B "$good" main
+{ seq 1 30; printf 'old %s line\n' "$dash"; } > "$repo/pure-src.txt"
+git -C "$repo" add -A
+CLAUDECODE= git -C "$repo" commit -q -m "chore: seed pure rename"
+git -C "$repo" mv pure-src.txt pure-dst.txt
+git -C "$repo" add -A
+mark_tidy
+if CLAUDECODE=1 git -C "$repo" commit -q -m "docs(core): move file" >/dev/null 2>"$tmp/err"; then
+  pass "pure rename of a file with an existing em dash passes"
+else
+  fail "pure rename of a file with an existing em dash passes: $(head -c 200 "$tmp/err")"
+fi
+restore
+
 # commit-msg ignores comment lines
 msgfile="$tmp/msg"
 printf 'feat: add thing\n# a comment with %s dash\n' "$dash" > "$msgfile"
@@ -212,6 +227,10 @@ run_gate main 'git switch -c Bad_Name && git commit -m "docs: x"' yes
 if [ "$gate_status" = 2 ]; then pass "gate checks the name of a branch the command creates"; else fail "gate checks the name of a branch the command creates (exit $gate_status)"; fi
 run_gate main 'git checkout -b main && git commit -m "docs: x"' yes
 if [ "$gate_status" = 2 ]; then pass "gate blocks a created branch that has a protected name"; else fail "gate blocks a created branch that has a protected name (exit $gate_status)"; fi
+run_gate main 'git commit -m "docs: x" && git switch -c feat/y' yes
+if [ "$gate_status" = 2 ]; then pass "gate ignores a branch created after the commit"; else fail "gate ignores a branch created after the commit (exit $gate_status)"; fi
+run_gate main 'git commit -m "docs: use git checkout -b fix/z"' yes
+if [ "$gate_status" = 2 ]; then pass "gate ignores branch text inside the commit message"; else fail "gate ignores branch text inside the commit message (exit $gate_status)"; fi
 run_gate main 'git status' no
 if [ "$gate_status" = 0 ]; then pass "gate ignores non-commit commands"; else fail "gate ignores non-commit commands (exit $gate_status)"; fi
 
