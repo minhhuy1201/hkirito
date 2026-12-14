@@ -58,3 +58,9 @@ Kept on purpose: every `[guardrail]` rule with its force, the branch, commit, PR
 | Reproduce bugs first | "so the fix targets the root cause" removed | Repeated reason |
 | No package installs | Sentence joined to the verbatim brief line | Process prescription |
 | Draft third-party messages, Explain code suggestions | Reflowed, same rule | Aside |
+
+## Totals (for the PR body)
+
+Core files, words before -> after: router and routes 3554 -> 3158; `reviewer`, `implementer`, `review-loop` 4361 -> 4156; rules file 2437 -> 2375. Total 10352 -> 9689 (-6.4%). `review-loop/code-smells.md` (499 words) was not changed.
+
+The cut is small on purpose: the article's cheap patterns (shouting words, forced reasoning, per-change review) were already gone, and what is left is mostly gates, single definitions, and rules born from real failures. Eval result: `eval-plugin/after-run-2026-12-14.md`, 8 of 8 pass, same as the baseline. The evals cover a small set of behaviours and are not a full behaviour test.

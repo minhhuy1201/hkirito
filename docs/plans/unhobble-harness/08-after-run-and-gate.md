@@ -8,7 +8,7 @@ Spec: docs/specs/unhobble-harness.md (approved). Decision log: docs/decisions/un
 
 **Model:** sonnet - reads and compares eval results, may rework rules.
 
-**Status:** todo
+**Status:** done (8 of 8 pass; see eval-plugin/after-run-2026-12-14.md)
 
 - [ ] Every case that passed at baseline passes now (or passes 2 of 3 on rerun).
 - [ ] Hook tests pass; the plain-hyphen and commit checks pass.
