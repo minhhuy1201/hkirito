@@ -63,6 +63,7 @@ Skills and output styles in this repo are copied from, or adapted from, the proj
   - `references/`: `cards.md`, `diagrams.md`, `effects-objects.md`, `effects-usage.md`, `icons.md`, `layout-v4.md`, `photos.md`, `sections-library.md`, `sections.md`, `system.md`
   - `assets/layout/`: `deal.mjs`, `heroes.json`
   - `assets/diagrams/`: `demo.html`, `diagram.js`, `lab.html`, `mount.js`, `presets.json`
+  - `assets/objects/photo-kit/README.md`
   - `assets/ui/`: `base.css`, `index.json`, and `meta.json` of `apps`, `diff-review`, `files`, `integrations`, `pipeline-board`
   - `assets/components/fx-logos/meta.json`, `assets/icons/icon.css`, `assets/starter.html`
 - Kept as upstream: `assets/icons/demo/` (929 SVGs and `demo.html`, no network calls; no instruction points to them), the photograph library, and all other assets.

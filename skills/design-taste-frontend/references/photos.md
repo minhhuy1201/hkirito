@@ -92,10 +92,12 @@ node <skill>/scripts/photos.mjs credits --out . --write     # the footer line an
 
 - **Order and places.** `pick` deals the frames. For a frame marked `local` (its files are in `assets/photos/img`, named
   in `photos.json`) run `photos.mjs fetch <id,id> --out <site folder>`: it copies the files, writes `credits.json` and
-  prints the `<img>`, with no request. `fetch` refuses any other id (notice, exit 1, nothing copied), so any other dealt
-  frame is a picsum.photos photograph, `https://picsum.photos/id/<id>/<width>/<height>`, which the viewer's browser
-  loads. `credits` needs a `credits.json` in the images folder listing the photographs used (`fetch` writes it for
-  local frames; for a picsum frame write it by hand from the credit line `pick` prints), and it reads the page, so run
+  prints the `<img>`, with no request. `fetch` refuses any other id (notice, exit 1, nothing copied; pass it only the local ids,
+  which the text `pick` lists in its last line). Every other dealt frame prints a `url:` line, which the viewer's
+  browser loads in the `<img>`: an Unsplash frame (a numeric id) is `https://picsum.photos/id/<id>/<width>/<height>`,
+  a Commons frame is its `upload.wikimedia.org` file (the `url` field in `photos.json`, or its `<width>px-` thumbnail
+  form). `credits` needs a `credits.json` in the images folder listing the photographs used (`fetch` writes it for
+  local frames; for any other frame write it by hand from the credit line `pick` prints), and it reads the page, so run
   it last, after the markup references the photographs.
 
 - `--trade`: cafe, bakery, hotel, bike (--shop only), food, florist, workshop, studio, office, shop, books,
@@ -170,7 +172,7 @@ node <skill>/scripts/photos.mjs credits --out . --write     # the footer line an
 
 ## Show them
 
-- Use the `<img>` that `fetch` prints for a `local` frame; write it by hand for a picsum frame. **What a library file is:** WebP, always a 1200 wide, some also a 1600, 1800, 2144
+- Use the `<img>` that `fetch` prints for a `local` frame; write it by hand for any other frame, with the `url:` that `pick` prints. **What a library file is:** WebP, always a 1200 wide, some also a 1600, 1800, 2144
   or 2400 (list them with `list --trade`; the largest is the frame's own pixel width). The older Unsplash and Commons
   frames are downloaded at 500, 960 and 1280 (1920 for the hero) and converted to WebP when `ffmpeg` is on the path,
   else kept as JPEG. Leave any file over its cap out of the `srcset` (hero 400 KB, any other 250 KB), so the 2400 of a

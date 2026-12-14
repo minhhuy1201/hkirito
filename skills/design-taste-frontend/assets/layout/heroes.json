@@ -151,7 +151,7 @@
    "name": "Full-bleed photograph, the words on its calm side",
    "from": "Aman, Ace Hotel, Le Labo, Cowboy, x.ai's film section",
    "demo": "hero-photo.html",
-   "job": "A place or a product with one strong photograph that has a calm area for the words: sky, a wall, cloud, shadow. Never for a software product (its own UI leads); a game with key art is dealt it, and a game without art files is printed it (--has setting): the game's name as the h1, set large in the box or straight on a dark calm part of a stand-in photograph of its setting (photos.mjs search), never an effect in its place.",
+   "job": "A place or a product with one strong photograph that has a calm area for the words: sky, a wall, cloud, shadow. Never for a software product (its own UI leads); a game with key art is dealt it, and a game without art files is printed it (--has setting): the game's name as the h1, set large in the box or straight on a dark calm part of the client's own photograph of its setting (else the name alone, set large on a calm ground), never an effect in its place.",
    "types": {
     "product": 2,
     "service": 2,

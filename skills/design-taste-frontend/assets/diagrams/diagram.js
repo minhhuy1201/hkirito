@@ -28,7 +28,7 @@
   900px nodes with a "sub" become small cards. Text is never scaled.
 
   Icons ("icon" on a node) are files, written by the one resolver, scripts/icons.mjs (references/icons.md). This copy does not download icons: put
-  a file per id the page names (the client's own SVG, or one drawn inline-SVG file) in assets/icons/<id>.svg. They load from
+  a file per id the page names (the client's own SVG, or one drawn inline-SVG file) in assets/icons/: a bare name `gmail` is gmail.svg, `ui:arrow` is ui-arrow.svg, any other `set:name` is name.svg. They load from
   assets/icons/ (beside this folder; "iconBase" in the spec, data-icon-base on the element or around it, or
   mount(el, spec, { iconBase }) moves it). Nothing is fetched or tinted at runtime, and no CDN is called:
     google-docs    a curated app or file type, in full colour (or, where no colour mark exists, the Simple Icons mark in its
@@ -135,7 +135,7 @@ function reportMissing(spec, base) {
       if (!ids.size) continue;
       const list = [...ids].join(' ');
       console.error(`diagram.js: ${ids.size} icon${ids.size > 1 ? 's are' : ' is'} not in ${b} and show${ids.size > 1 ? '' : 's'} as a letter: ${list}\n` +
-        `Add ${ids.size > 1 ? 'a file for each' : 'a file'} to ${relOut(b)}/<id>.svg: the client's own icon, or an inline-SVG drawing (icons.mjs downloads are disabled in this copy).`);
+        `Add ${ids.size > 1 ? 'a file for each' : 'a file'} to ${relOut(b)}/ (a bare name is <name>.svg, ui:<n> is ui-<n>.svg, any other set:<n> is <n>.svg): the client's own icon, or an inline-SVG drawing (icons.mjs downloads are disabled in this copy).`);
       ids.clear();
     }
   }, 600);

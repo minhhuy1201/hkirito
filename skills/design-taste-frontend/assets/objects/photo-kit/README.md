@@ -30,15 +30,19 @@ subject, a plain ground, clear light):
 
 ```bash
 node <skill>/scripts/photos.mjs list --trade office --json     # entries with "prints": true
-node <skill>/scripts/photos.mjs fetch <id> --out .             # the files, credits.json and the <img>
+node <skill>/scripts/photos.mjs fetch <id> --out .             # a frame marked local only: the files, credits.json and the <img>
 ```
+
+`fetch` serves only frames marked `local` (none of the `"prints": true` frames is local at present) and exits 1 for
+any other id. For the rest, use the client's own photograph, or the frame's browser URL (`photos.mjs pick` prints it
+as a `url:` line) in the `<img>`.
 
 On a dark page pick a darker photograph (`"tone": "dark"` or `"mid"`): a pale one prints as a large
 light plate there.
 
 ## Mount
 
-Paste the `<img>` that `photos.mjs fetch` prints into the frame. The print reads that picture (the
+Paste the `<img>` that `photos.mjs fetch` prints (or the client's own, or one with the frame's browser URL) into the frame. The print reads that picture (the
 largest `srcset` size), keeps its `alt`, and takes its `object-position` as the subject's place.
 
 ```html

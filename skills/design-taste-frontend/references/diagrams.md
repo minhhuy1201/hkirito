@@ -57,7 +57,7 @@ markup and the icon line. Inside a card it shows the real thing, never a mock-up
 ## Icons: one resolver, run it last
 
 `diagram.js` reads icon files and nothing else: no CDN, no tinting, no Simple Icons call at runtime. Every id a diagram names
-(`gmail`, `steam`, `google-docs`, `logos:`, `file:`, `si:` ids, `ui:` glyphs) needs a file `assets/icons/<id>.svg`, which the client supplies or you draw as an inline-SVG file.
+(`gmail`, `steam`, `google-docs`, `logos:`, `file:`, `si:` ids, `ui:` glyphs) needs a file in `assets/icons/` (a bare name `gmail` is `gmail.svg`, `ui:<n>` is `ui-<n>.svg`, any other `set:<n>` is `<n>.svg`), which the client supplies or you draw as an inline-SVG file.
 This copy does not download icons (`icons.mjs fetch` and `scan` are disabled). An icon that is missing shows the name's first letter, and the console says
 `diagram.js: N icons are not in .../assets/icons ...`: add those files. A finished page has no such line.
 Marks that are mostly violet (Stripe, Twitch) are drawn in the text colour, black marks take the ink, a wordmark gets a 2:1 slot and its

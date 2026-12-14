@@ -611,12 +611,13 @@ function pick() {
     const head = `${String(i + 1).padStart(2)}  ${c.section ? c.section.padEnd(10) : (c.slot === 'lead' ? 'LEAD' : '    ').padEnd(10)}`;
     if (!c.p) { console.log(`${head} (none: the client's photograph, its UI or object, or type)`); return; }
     const p = c.p;
-    console.log(`${head} ${p.id.padEnd(10)} ${p.subject.padEnd(9)} ${p.orientation} ${p.ratio}  ${p.tone}  calm: ${p.calm}${p.where ? '  where: ' + p.where.join(', ') : ''}${p.small ? '  small' : ''}${p.people ? '  people: ' + p.people : ''}${p.focus ? '  focus: ' + p.focus : ''}`);
+    console.log(`${head} ${p.id.padEnd(10)} ${p.subject.padEnd(9)} ${p.orientation} ${p.ratio}  ${p.tone}  calm: ${p.calm}${p.files ? '  local' : ''}${p.where ? '  where: ' + p.where.join(', ') : ''}${p.small ? '  small' : ''}${p.people ? '  people: ' + p.people : ''}${p.focus ? '  focus: ' + p.focus : ''}`);
     if (p.wide) console.log('              crop: its subject runs across the width: --ratio: 66.7% on its frame at every width, never a square or taller crop');
     console.log(`              ${p.alt}`);
     console.log(`              place: ${where(c)}`);
     console.log(`              words: ${wordsFor(p)}`);
     console.log(`              ${credit(p)}`);
+    if (!p.files) console.log(`              url: ${browserUrl(p)}`);
     if (draftPath) console.log(`              STAND-IN: ${standIn(c)}`);
   });
   if (notes.length) console.log('\n' + notes.map((n) => '- ' + n).join('\n'));
@@ -624,7 +625,8 @@ function pick() {
     console.log(`\nfor the build report, stand-ins to replace (${got.length}; never on the page, no caption):`);
     for (const c of got) console.log(`- ${c.p.id} (${c.slot === 'lead' ? 'hero' : c.section || c.p.subject}): ${standIn(c)}`);
   }
-  if (ps.length) console.log(`\nthen: for a frame marked local (its files are in assets/photos/img) run photos.mjs fetch <id> --out <site folder>: it copies the files, writes credits.json and prints the <img> (no request). fetch refuses any other frame, and search is disabled (no network calls). Any other frame is a picsum.photos photograph: https://picsum.photos/id/<id>/<width>/<height> in the <img>, which the viewer's browser loads.`);
+  const localIds = ps.filter((p) => p.files).map((p) => p.id);
+  if (ps.length) console.log(`\nthen: ${localIds.length ? `run photos.mjs fetch ${localIds.join(',')} --out <site folder> for the frames marked local (their files are in assets/photos/img): it copies the files, writes credits.json and prints the <img> (no request). Pass only those ids: fetch refuses any other frame and copies nothing. ` : 'no frame here is marked local, so fetch has nothing to copy. '}Every frame without the local mark has a url line above that the viewer's browser loads in the <img> (an Unsplash frame from picsum.photos, a Commons frame from upload.wikimedia.org); search is disabled (no network calls).`);
   if (!histFile) console.log('(no --history: the next deal may lead with the same photograph)');
 }
 
@@ -781,6 +783,10 @@ function fileUrl(p, w) {
   const m = /\/commons\/(\w\/\w\w)\/([^/?]+)$/.exec(p.url);
   return m ? `https://upload.wikimedia.org/wikipedia/commons/thumb/${m[1]}/${m[2]}/${w}px-${m[2]}` : p.url;
 }
+// the URL a page's <img> loads for a frame without local files; the script itself makes no request
+function browserUrl(p) {
+  try { return fileUrl(p, 1280); } catch { return '(no URL: not a library frame id)'; }
+}
 async function download(url) {
   for (let attempt = 0; attempt < 5; attempt++) {
     let r;
@@ -850,6 +856,8 @@ async function fetchCmd() {
   const lqip = !!opt('lqip');
   // hkirito: only ids whose files are already on disk are served; any other id needs a download, so the whole call stops here, before any copy or request
   const isLocal = (id) => { const q = byId.get(id); return !!(q && q.files && !q.weak && q.files.some((f) => fs.existsSync(path.join(LIB_DIR, f.file)))); };
+  const unknown = ids.filter((id) => { const q = byId.get(id); return !q || q.weak; });
+  if (unknown.length) die(unknown.map((id) => id + (byId.get(id) ? ': never dealt' + (byId.get(id).why ? ' (' + byId.get(id).why + ')' : '') : ': not in the library')).join('; '));
   const needDownload = ids.filter((id) => !isLocal(id));
   if (needDownload.length) blocked('fetch', needDownload);
   const rel = String(opt('dir', 'assets/img')).replace(/\\/g, '/').replace(/\/$/, '');
