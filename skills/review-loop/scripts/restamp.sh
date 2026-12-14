@@ -3,7 +3,7 @@
 # every reviewed patch unchanged. See review-loop SKILL.md, "Restamp after a rebase".
 # Usage: bash restamp.sh <base-ref> [pr-number]     e.g. bash restamp.sh origin/develop 654
 # Exit 0: restamped. Exit 1: some patch changed, was added, or was dropped - nothing written.
-# Exit 2: usage or setup error (no reviewed sha, base not fetched, PR body without the sha line) - nothing written.
+# Exit 2: usage or setup error (no reviewed sha, base not fetched, gh view/edit failed, PR body without the sha line) - nothing written.
 set -euo pipefail
 
 base="${1:-}"
