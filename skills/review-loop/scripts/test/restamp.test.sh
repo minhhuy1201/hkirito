@@ -37,7 +37,16 @@ check "new commit keeps marker" "$reviewed" "$(cat "$repo/.claude/.pr-review-pas
 g reset -q --hard HEAD~1
 echo changed > "$repo/f.txt"; g commit -q -a --amend -m feature
 (cd "$repo" && bash "$script" main >/dev/null 2>&1); check "changed patch exits 1" 1 $?
+check "changed patch keeps marker" "$reviewed" "$(cat "$repo/.claude/.pr-review-passed")"
 
-(cd "$repo" && bash "$script" >/dev/null 2>&1); check "missing base exits 2" 2 $?
+g reset -q --hard main
+(cd "$repo" && bash "$script" main >/dev/null 2>&1); check "dropped commit exits 1" 1 $?
+check "dropped commit keeps marker" "$reviewed" "$(cat "$repo/.claude/.pr-review-passed")"
+
+(cd "$repo" && bash "$script" >/dev/null 2>&1); check "no argument exits 2" 2 $?
+(cd "$repo" && bash "$script" no-such-ref >/dev/null 2>&1); check "bad base ref exits 2" 2 $?
+
+rm "$repo/.claude/.pr-review-passed"
+(cd "$repo" && bash "$script" main >/dev/null 2>&1); check "no marker and no PR exits 2" 2 $?
 
 [ "$failures" -eq 0 ] && echo "all passed" || { echo "$failures failed"; exit 1; }

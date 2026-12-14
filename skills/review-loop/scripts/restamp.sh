@@ -3,7 +3,7 @@
 # every reviewed patch unchanged. See review-loop SKILL.md, "Restamp after a rebase".
 # Usage: bash restamp.sh <base-ref> [pr-number]     e.g. bash restamp.sh origin/develop 654
 # Exit 0: restamped. Exit 1: some patch changed, was added, or was dropped - nothing written.
-# Exit 2: usage or setup error.
+# Exit 2: usage or setup error (no reviewed sha, base not fetched, PR body without the sha line) - nothing written.
 set -euo pipefail
 
 base="${1:-}"
@@ -35,7 +35,11 @@ if [ "$reviewed" = "$head" ]; then
   exit 0
 fi
 
-diff="$(git range-diff --no-color "$base" "$reviewed" HEAD)"
+if ! diff="$(git range-diff --no-color "$base" "$reviewed" HEAD 2>&1)"; then
+  echo "$diff" >&2
+  echo "range-diff failed for base $base; fetch it or run a review round" >&2
+  exit 2
+fi
 echo "$diff"
 
 # Status column of each range-diff header line: '=' same patch, '!' changed, '<' dropped, '>' new.
@@ -47,19 +51,22 @@ if [ -n "$not_same" ]; then
   exit 1
 fi
 
+body_file="$(mktemp)"
+trap 'rm -f "$body_file"' EXIT
+if [ -n "$pr" ]; then
+  body="$(gh pr view "$pr" --json body -q .body)"
+  printf '%s\n' "$body" | sed "s/<!-- pr-review: sha=[0-9a-f]* -->/<!-- pr-review: sha=$head -->/" > "$body_file"
+  if ! grep -q "<!-- pr-review: sha=$head -->" "$body_file"; then
+    echo "PR #$pr body has no replaceable <!-- pr-review: sha=<lowercase hex> --> line; nothing written" >&2
+    exit 2
+  fi
+fi
+
 mkdir -p "$root/.claude"
 echo "$head" > "$marker"
 echo
 echo "marker: $reviewed -> $head"
 
 if [ -z "$pr" ]; then exit 0; fi
-body_file="$(mktemp)"
-trap 'rm -f "$body_file"' EXIT
-body="$(gh pr view "$pr" --json body -q .body)"
-if ! printf '%s' "$body" | grep -q '<!-- pr-review: sha='; then
-  echo "PR #$pr body has no <!-- pr-review: sha=... --> line; marker updated, body left as is" >&2
-  exit 2
-fi
-printf '%s\n' "$body" | sed "s/<!-- pr-review: sha=[0-9a-f]* -->/<!-- pr-review: sha=$head -->/" > "$body_file"
 gh pr edit "$pr" --body-file "$body_file" >/dev/null
 echo "PR #$pr Self-review sha -> $head"

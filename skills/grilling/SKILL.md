@@ -20,11 +20,16 @@ Format a round like so:
 ❓ **Q2** - **<question title>**: <question body, might be multiple paragraphs, including multiple choices>
 
 ➡️ <your recommended answer>
+
+---
+
+**Side ideas** (not questions, no answer needed)
+- <idea> - ➡️ <your recommendation>
 ```
 
 Word each question so "yes" accepts your recommended answer.
 
-Root the tree in the goal the user stated. The frontier holds only the decisions that goal needs. Side branches - adjacent improvements, edge cases, ideas the goal does not need - are still worth surfacing: close each round with one **Side ideas** list, one line each with your recommendation, asked as nothing. The next round goes ahead without them; the user pulls in any they want, and a pulled-in idea joins the tree.
+Root the tree in the goal the user stated. The frontier holds only the decisions that goal needs. Side branches - adjacent improvements, edge cases, ideas the goal does not need - are still worth surfacing: close each round with one **Side ideas** list, one line each with your recommendation; they are not questions and need no answer. The next round goes ahead without them; the user pulls in any they want, and a pulled-in idea joins the tree.
 
 Each round the user answers reshapes the tree: settled decisions push the frontier outward and unblock questions that depended on them. Recompute the frontier and ask the next round. A question whose answer depends on another question still open in this round belongs to a _later_ round, not this one.
 
