@@ -18,6 +18,7 @@ One shell at a time, and nothing left running:
 - A check that cannot finish inside one 600000 ms call: run the narrowest subset that covers the changed code (the ticket's test files, one Playwright spec with `--grep`). Name the rest `not run: exceeds 10 min, main session runs it after the last ticket`.
 - A test that needs a server: use the project's own config that starts and stops it (Playwright `webServer`). Do not start `npm run dev` or any server by hand.
 - Write and edit files with `Write` and `Edit`, never with a shell heredoc (`cat > file <<EOF`).
+- Run formatters on the files the ticket changes, by path. Before hand-back, revert any formatting-only change in another file.
 - Before hand-back, check that no process you started still runs.
 
 Do not install, fetch, or run any package or tool not already in the project (uvx, pipx, pip install, npx -y, npm i, brew install...). If you need one, stop and report the exact command and why.

@@ -29,7 +29,7 @@ Statuses:
 - `OPEN` - not yet handled.
 - `FIXED` - fixed in a later round; the next reviewer verifies it.
 - `ANSWERED: <answer>` - the main session's reply to a `question`; the next reviewer may raise a new finding from it.
-- `WONTFIX: <reason>` - only for `should-fix`, `nit`, and `pre-existing`; the main session may set it.
+- `WONTFIX: <reason>` - only for `should-fix`, `nit`, and `pre-existing`; the main session may set it. A `should-fix` or `nit` is fixed by default: its reason names how the fix would pull the work off the spec or ticket goal.
 - `DISPUTED: <reason>` - the main session's rebuttal of a `must-fix`. The next reviewer rules on it: `ACCEPTED` turns it into `WONTFIX`, `UPHELD` stops the loop for the human.
 
 ## Handoff
@@ -129,7 +129,7 @@ Run `git commit` and `git push` as separate Bash calls: a project push gate comp
 
 When the PR is already open, every push moves the PR head. After the gate passes on the new `HEAD` and before the push, replace the `<!-- pr-review: sha=... -->` block in the PR body with the new `## Self-review` block (`gh pr edit <n> --body-file <file>`, keeping the rest of the body). After the push, confirm with `gh pr view <n> --json body,headRefOid` that the body's sha is a prefix of `headRefOid`.
 
-**Restamp after a rebase.** When the user rebases or force-pushes a reviewed branch and asks to update the sha, run `git range-diff origin/<base> <reviewed-sha> HEAD`. When every line is `=`, the reviewed patches are unchanged: write the marker and the PR body's `## Self-review` sha for the new `HEAD` with no review round, and cite the range-diff in the reply. The user's request is the approval. Any `!` line (changed patch) or `>` line (commit never reviewed) gets an incremental round over those commits only. Name any `<` line (reviewed commit dropped) to the user before the restamp. When the permission classifier blocks the marker write, hand the user the exact command, with absolute paths, as one `! <command>` line.
+**Restamp after a rebase.** When the user rebases or force-pushes a reviewed branch and asks to update the sha, run `bash <this skill's directory>/scripts/restamp.sh origin/<base> [<pr-number>]` straight away, with no question first: the user's request is the approval. It runs `git range-diff origin/<base> <reviewed-sha> HEAD` (reviewed sha from the marker, else the PR body). When every line is `=`, the reviewed patches are unchanged: it writes the marker and the PR body's `## Self-review` sha for the new `HEAD`, exits 0, and you cite its range-diff in the reply. Exit 1 writes nothing and lists the patches that differ: any `!` line (changed patch) or `>` line (commit never reviewed) gets an incremental round over those commits only, and any `<` line (reviewed commit dropped) goes to the user. When the permission classifier blocks the script, hand the user the same command, with absolute paths, as one `! <command>` line.
 
 ## Reviewer prompt
 
