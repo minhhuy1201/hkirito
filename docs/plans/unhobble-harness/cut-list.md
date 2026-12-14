@@ -26,3 +26,18 @@ Kept on purpose: the `Route: <name> - <reason>` line, every route's step order, 
 | `routes/bug.md`, `refactor.md`, `small.md`, `understand.md` | Sentences tightened; sub-bullet lists folded into sentences | Process prescription |
 | `routes/feature.md` steps 0-5 | What each skill writes (ADRs, file layout, `GLOSSARY.md`) removed where the skill states it | Restated elsewhere |
 | `routes/feature.md` step 6 | Delegate bullet and mark-done paragraph tightened; the line "later spec writing means a new Opus session" removed (said in `SKILL.md` section 3) | Repeated reason |
+
+## 06: reviewer, implementer, review-loop
+
+Words before -> after: `agents/reviewer.md` 587 -> 570; `agents/implementer.md` 513 -> 498; `skills/review-loop/SKILL.md` 3261 -> 3088. Total 4361 -> 4156.
+
+Kept on purpose, since each traces to a real failure or is the single definition other files point to: the 3-round cap and gate conditions, the marker rules, pre-review checks, the `Retry by cause` link, the restamp flow (2026-12-02 retro), the implementer's foreground-only and no-heredoc shell rules, the no-install line, the Bash read-only guard, the **Needs human review** zones and layout, the reviewer prompt's JSON shape. The reviewer stays pinned to Opus and is dispatched with no `model` override.
+
+| Where | Change | Category |
+|---|---|---|
+| `review-loop` Review log | Why the git-path location survives `/clear` shortened; the second "pre-existing is never must-fix" sentence merged into the severity definition | Repeated reason |
+| `review-loop` Axes, class findings | Reworded shorter, same rule | Process prescription |
+| `review-loop` Handoff, Retro candidates, Snapshot, Between rounds, Self-review, Recurring classes | Reworded shorter; "marker never needs an exemption" and "gate reviews them" duplicates removed | Repeated reason |
+| `review-loop` reviewer prompt | "Batch reads and commands into as few tool calls as you can" removed | Process prescription |
+| `reviewer` count line, Needs-human-review bullets | Examples and background clause trimmed | Aside |
+| `implementer` step 3 | "Done when" reworded shorter, same criteria | Process prescription |
