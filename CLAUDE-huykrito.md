@@ -81,8 +81,9 @@ then keep working.
   spec as amended by the log.
 - **Review own changes with the `review-loop` skill only when the user asks to open or update a PR** -
   not after each implementation. For work written in this session it outranks `code-review`,
-  `caveman-review`, and `cavecrew-reviewer`. The loop runs at most 3 rounds, and a round that reviews the committed `HEAD` and finds no `must-fix` is the `pr-review` gate. A project's `pr-review` runs inside a fresh `reviewer`
-  agent, so review stays independent of the author; a push blocked by a pr-review gate means: run a
+  `caveman-review`, and `cavecrew-reviewer`. The loop runs at most 3 rounds, and a round that reviews
+  the committed `HEAD` and finds no `must-fix` is the `pr-review` gate. A project's `pr-review` runs
+  inside a fresh `reviewer` agent, so review stays independent of the author; a push blocked by a pr-review gate means: run a
   review-loop round on the committed `HEAD`. `reviewer`
   runs on Opus 5.5, medium effort, pinned in `~/.claude/agents/reviewer.md` - dispatch it with no
   `model` override, since a per-call `model` beats the frontmatter.
@@ -135,7 +136,8 @@ then keep working.
   package or tool not already in the project: `uvx`, `pipx`, `pip install`, `npx -y` or `npx <pkg>`
   not in `node_modules/.bin`, `npm i <pkg>` or `-g`, `brew install`, `cargo`/`go`/`gem install`, and
   any substitute installer. A missing tool is a reason to stop and ask, never to fetch one. Non-fork
-  subagents load this file; the built-in Explore, Plan, and web-fetch agents skip it, so every Explore and Plan brief carries this line verbatim: "Do not install, fetch, or run any package or tool not already
+  subagents load this file; the built-in Explore, Plan, and web-fetch agents skip it, so every Explore
+  and Plan brief carries this line verbatim: "Do not install, fetch, or run any package or tool not already
   in the project (uvx, pipx, pip install, npx -y, npm i, brew install...). If you need one, stop and
   report the exact command and why." The optional `SubagentStart` hook (`hooks/subagent-rules.sh`)
   injects it for them. `ask` rules in `~/.claude/settings.json` back this up, but they match command
