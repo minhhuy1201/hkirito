@@ -8,7 +8,7 @@ Spec: docs/specs/unhobble-harness.md (approved). Decision log: docs/decisions/un
 
 **Model:** haiku - one file, no logic; follows the pattern of the 2026-11-27 sync's local-apply ticket.
 
-**Status:** todo
+**Status:** done (author approved the diff; live file written and verified identical with cmp)
 
 - [ ] The diff is shown before any write.
 - [ ] The live file is written only on the author's approval; otherwise it stays unchanged and that is reported.
