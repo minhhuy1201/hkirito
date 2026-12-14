@@ -10,7 +10,7 @@ Spec: docs/specs/unhobble-harness.md (approved). Decision log: docs/decisions/un
 
 **Status:** done
 
-- [ ] Before copying, the live file is checked for personal data (email, names other than the author's handle) and real business figures; anything found is reported to the author and not committed.
-- [ ] The repo copy is byte-identical to the live file.
-- [ ] The commit contains only this file (plus this spec, requirement, and plan folder if not yet committed).
-- [ ] Plain-hyphen pre-commit check passes; if the live file holds em dashes, report them instead of silently editing.
+- [x] Before copying, the live file is checked for personal data (email, names other than the author's handle) and real business figures; anything found is reported to the author and not committed.
+- [x] The repo copy is byte-identical to the live file.
+- [x] The commit contains only this file (plus this spec, requirement, and plan folder if not yet committed).
+- [x] Plain-hyphen pre-commit check passes; if the live file holds em dashes, report them instead of silently editing.

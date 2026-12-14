@@ -10,7 +10,7 @@ Spec: docs/specs/unhobble-harness.md (approved). Decision log: docs/decisions/un
 
 **Status:** done (8 of 8 pass; see eval-plugin/after-run-2026-12-14.md)
 
-- [ ] Every case that passed at baseline passes now (or passes 2 of 3 on rerun).
-- [ ] Hook tests pass; the plain-hyphen and commit checks pass.
-- [ ] The summary states that the evals cover a small set of behaviours and are not a full behaviour test.
-- [ ] Any decision that changes the spec or plan is appended to the decision log with the author named.
+- [x] Every case that passed at baseline passes now (or passes 2 of 3 on rerun).
+- [x] Hook tests pass; the plain-hyphen and commit checks pass.
+- [x] The summary states that the evals cover a small set of behaviours and are not a full behaviour test.
+- [x] Any decision that changes the spec or plan is appended to the decision log with the author named.

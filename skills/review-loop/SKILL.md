@@ -142,6 +142,7 @@ If Gate candidate (under "## This round") is yes and you find zero must-fix with
 Report one finding per class of defect. Before reporting a defect, search the whole scope for siblings of it and list every location in that one finding's `locations`. Do not repeat a finding already in the log, and that covers its class: a new location of a logged class goes in as that finding's id with its locations extended, never as a new finding.
 Re-raise a WONTFIX item (any location of its class) only with a reason the log does not already answer.
 Checks are green (see the Checks block at the end of this prompt). Do not re-run them unless a finding needs evidence the block lacks or the block predates the snapshot; attach that output to the finding it backs.
+Batch reads and commands into as few tool calls as you can.
 A must-fix needs evidence: failing output you ran, or the quoted standard or spec line it breaks. Without it, report should-fix at most.
 A defect in code this round's scope did not add or change is `pre-existing`, never must-fix or should-fix.
 

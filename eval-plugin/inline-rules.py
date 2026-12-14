@@ -16,12 +16,17 @@ line = "append_system_prompt: " + json.dumps(rules_path.read_text(), ensure_asci
 stale = []
 for prompt in sorted((here / "evals").glob("*/prompt.md")):
     m = re.match(r"---\n(.*?)\n---\n", prompt.read_text(), re.S)
-    if not m or not re.search(r"^tags:.*\brules\b", m.group(1), re.M):
+    if not m or not re.search(r"^tags:\s*\[(.*,\s*)?rules(\s*,.*)?\]", m.group(1), re.M):
         continue
     case = prompt.with_name("case.yaml")
+    if not case.exists():
+        sys.exit("missing " + str(case.relative_to(here)) + " for a case tagged rules")
     text = case.read_text()
-    base = text.split("execution:\n", 1)[0]
-    new = base + "execution:\n  " + line + "\n"
+    body = re.sub(r"^  append_system_prompt:.*\n", "", text, flags=re.M)
+    if "execution:\n" in body:
+        new = body.replace("execution:\n", "execution:\n  " + line + "\n", 1)
+    else:
+        new = body.rstrip("\n") + "\nexecution:\n  " + line + "\n"
     if new != text:
         stale.append(case)
         if not check:

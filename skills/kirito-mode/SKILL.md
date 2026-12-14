@@ -41,7 +41,7 @@ A bracketed step runs only when its condition holds: `[how]` when the area is un
 ## 3. Rules for every route
 
 - **Verify before claiming done.** Read the output of the project's test, typecheck, and lint commands before you write "done", "fixed", or "passing". If a check cannot run, say which and why.
-- **Run it before you ask.** Settle a question about behaviour, timing, layout, or output with a throwaway `prototype`. Ask the user only about intent and preference.
+- **Run it before you ask.** When running something can settle a question about behaviour, timing, layout, or output, use a throwaway `prototype`. Ask the user only about intent and preference.
 - **Verify each review finding** against the code before acting on it.
 - **Decisions go to the decision log** (the only definition; other skills point here). An approved spec or plan is a dated snapshot: never rewrite its scope or decisions. A spec is approved when its `Status:` line says so; a plan, when the user approves the ticket breakdown. Ticket bookkeeping (`Status:`, `Retried:`, `Escalated:` lines) is not a decision. Append each later decision as one entry to `docs/decisions/<feature>.md`, in this shape:
 

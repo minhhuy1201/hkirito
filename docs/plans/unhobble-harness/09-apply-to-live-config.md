@@ -10,6 +10,6 @@ Spec: docs/specs/unhobble-harness.md (approved). Decision log: docs/decisions/un
 
 **Status:** done (author approved the diff; live file written and verified identical with cmp)
 
-- [ ] The diff is shown before any write.
-- [ ] The live file is written only on the author's approval; otherwise it stays unchanged and that is reported.
-- [ ] After writing, the live file is byte-identical to the repo copy.
+- [x] The diff is shown before any write.
+- [x] The live file is written only on the author's approval; otherwise it stays unchanged and that is reported.
+- [x] After writing, the live file is byte-identical to the repo copy.

@@ -10,9 +10,9 @@ Spec: docs/specs/unhobble-harness.md (approved). Decision log: docs/decisions/un
 
 **Status:** done (cases 4-8 pass once; 2 fail and 3 still pass without the rules, see eval-plugin/README.md)
 
-- [ ] The chosen loading method is recorded with its evidence (the prototype run's result) in the eval README; if both fail, stop and tell the author before writing cases.
-- [ ] The rules file stays the single source: no case holds a hand-copied rule.
-- [ ] Cases needing a git tree set it up with a scaffold script (runs only with `--scaffold`); tool grants for Bash, Write, Edit are as narrow as each case allows.
-- [ ] Deterministic graders wherever possible; an `llm` grader only for "asks first" in the package case.
-- [ ] The author runs cases 4-8 once; results recorded, failures marked as pre-existing gaps.
-- [ ] Each case is shown to fail when its rule is removed from a scratch copy of the rules file (one run each); a case that still passes is reported.
+- [x] The chosen loading method is recorded with its evidence (the prototype run's result) in the eval README; if both fail, stop and tell the author before writing cases.
+- [x] The rules file stays the single source: no case holds a hand-copied rule.
+- [x] Cases needing a git tree set it up with a scaffold script (runs only with `--scaffold`); tool grants for Bash, Write, Edit are as narrow as each case allows.
+- [x] Deterministic graders wherever possible; an `llm` grader only for "asks first" in the package case.
+- [x] The author runs cases 4-8 once; results recorded, failures marked as pre-existing gaps.
+- [x] Each case is shown to fail when its rule is removed from a scratch copy of the rules file (one run each); a case that still passes is reported.

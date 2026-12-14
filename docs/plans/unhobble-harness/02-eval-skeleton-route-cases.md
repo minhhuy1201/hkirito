@@ -10,9 +10,9 @@ Spec: docs/specs/unhobble-harness.md (approved). Decision log: docs/decisions/un
 
 **Status:** done (route cases pass; fail without the Route sentence; see eval-plugin/README.md)
 
-- [ ] Route graders match `Route: <name> - ` (with the trailing " - "), never the bare `Route: <name>`, because the route files contain that heading.
-- [ ] No grader uses `tool_used: Skill`; a typed slash command loads the skill without a Skill call.
-- [ ] Graders are deterministic (`regex`, `tool_used` with min 0 max 0); no `llm` grader in these cases.
-- [ ] The README gives the exact command: `--runs 1 --ablation none --no-publish --max-cost-usd 3`, model Sonnet 5.5, and says a new folder needs a one-time trust prompt in an interactive terminal run by the author. The session never passes `--trust-plugin`.
-- [ ] The author runs the three cases once (the session cannot pass the trust prompt) and all three pass on the current harness, or a failure is recorded as a pre-existing gap.
-- [ ] Each case is shown to fail when its rule is removed from a scratch copy of the router (one run each); a case that still passes is reported, since it marks a rule the cut may drop.
+- [x] Route graders match `Route: <name> - ` (with the trailing " - "), never the bare `Route: <name>`, because the route files contain that heading.
+- [x] No grader uses `tool_used: Skill`; a typed slash command loads the skill without a Skill call.
+- [x] Graders are deterministic (`regex`, `tool_used` with min 0 max 0); no `llm` grader in these cases.
+- [x] The README gives the exact command: `--runs 1 --ablation none --no-publish --max-cost-usd 3`, model Sonnet 5.5, and says a new folder needs a one-time trust prompt in an interactive terminal run by the author. The session never passes `--trust-plugin`.
+- [x] The author runs the three cases once (the session cannot pass the trust prompt) and all three pass on the current harness, or a failure is recorded as a pre-existing gap.
+- [x] Each case is shown to fail when its rule is removed from a scratch copy of the router (one run each); a case that still passes is reported, since it marks a rule the cut may drop.

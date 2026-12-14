@@ -10,8 +10,8 @@ Spec: docs/specs/unhobble-harness.md (approved). Decision log: docs/decisions/un
 
 **Status:** done (cut list: docs/plans/unhobble-harness/cut-list.md)
 
-- [ ] A cut list: each removed or rewritten rule, with its article category and why it can go (or the eval case that shows it).
-- [ ] Word counts before and after for each file changed.
-- [ ] No `[guardrail]` or `(gate)` loses force; wording changes only.
-- [ ] Nothing outside these files changes.
-- [ ] Hook tests pass. No eval run here: ticket 08 measures once for 05-07. The cases most tied to these files are case 5.
+- [x] A cut list: each removed or rewritten rule, with its article category and why it can go (or the eval case that shows it).
+- [x] Word counts before and after for each file changed.
+- [x] No `[guardrail]` or `(gate)` loses force; wording changes only.
+- [x] Nothing outside these files changes.
+- [x] Hook tests pass. No eval run here: ticket 08 measures once for 05-07. The cases most tied to these files are case 5.

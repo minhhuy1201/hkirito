@@ -38,7 +38,7 @@ Kept on purpose, since each traces to a real failure or is the single definition
 | `review-loop` Review log | Why the git-path location survives `/clear` shortened; the second "pre-existing is never must-fix" sentence merged into the severity definition | Repeated reason |
 | `review-loop` Axes, class findings | Reworded shorter, same rule | Process prescription |
 | `review-loop` Handoff, Retro candidates, Snapshot, Between rounds, Self-review, Recurring classes | Reworded shorter; "marker never needs an exemption" and "gate reviews them" duplicates removed | Repeated reason |
-| `review-loop` reviewer prompt | "Batch reads and commands into as few tool calls as you can" removed | Process prescription |
+| `review-loop` reviewer prompt | "Batch reads and commands" kept: the `cheaper-review-loop` spec (story 15) asked for it; round 1 review restored it |
 | `reviewer` count line, Needs-human-review bullets | Examples and background clause trimmed | Aside |
 | `implementer` step 3 | "Done when" reworded shorter, same criteria | Process prescription |
 
@@ -52,12 +52,11 @@ Kept on purpose: every `[guardrail]` rule with its force, the branch, commit, PR
 |---|---|---|
 | Ground every answer | "The user acts on these answers - an honest gap beats a confident guess." removed | Repeated reason |
 | Review own changes | "(no separate full re-review)" removed | Restated elsewhere |
-| Subagents earn their cost | "recall degrades well before the 1M limit" and "route verbose output through a subagent or hook" removed | Aside |
+| Subagents earn their cost | "recall degrades well before the 1M limit" removed (Aside); "Route verbose output through a subagent or hook that returns only the summary" removed (Restated elsewhere: the ~25K-token delegation rule in the same bullet already says when to delegate) | Aside, Restated elsewhere |
 | Business figures | "removing it takes a force-push" removed | Repeated reason |
 | Keep spec, plan, and code consistent | "incomplete" and "before proceeding" removed | Aside |
 | Reproduce bugs first | "so the fix targets the root cause" removed | Repeated reason |
 | No package installs | Sentence joined to the verbatim brief line | Process prescription |
-| Draft third-party messages, Explain code suggestions | Reflowed, same rule | Aside |
 
 ## Totals (for the PR body)
 
