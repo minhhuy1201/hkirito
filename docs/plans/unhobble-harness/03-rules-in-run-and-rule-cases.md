@@ -8,7 +8,7 @@ Spec: docs/specs/unhobble-harness.md (approved). Decision log: docs/decisions/un
 
 **Model:** sonnet - needs a prototype to choose the loading method and new scaffold scripts.
 
-**Status:** built; cases 4-8 pass once; rule-removal check pending (author)
+**Status:** done (cases 4-8 pass once; 2 fail and 3 still pass without the rules, see eval-plugin/README.md)
 
 - [ ] The chosen loading method is recorded with its evidence (the prototype run's result) in the eval README; if both fail, stop and tell the author before writing cases.
 - [ ] The rules file stays the single source: no case holds a hand-copied rule.
