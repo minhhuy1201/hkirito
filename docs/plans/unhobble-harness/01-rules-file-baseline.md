@@ -8,7 +8,7 @@ Spec: docs/specs/unhobble-harness.md (approved). Decision log: docs/decisions/un
 
 **Model:** haiku - one file, no logic; follows the README's stated pattern that the repo file is "a copy of those rules".
 
-**Status:** todo
+**Status:** done
 
 - [ ] Before copying, the live file is checked for personal data (email, names other than the author's handle) and real business figures; anything found is reported to the author and not committed.
 - [ ] The repo copy is byte-identical to the live file.

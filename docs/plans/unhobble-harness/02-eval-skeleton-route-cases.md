@@ -8,7 +8,7 @@ Spec: docs/specs/unhobble-harness.md (approved). Decision log: docs/decisions/un
 
 **Model:** sonnet - new eval folder with no existing pattern in the repo.
 
-**Status:** todo
+**Status:** built, awaiting author run
 
 - [ ] Route graders match `Route: <name> - ` (with the trailing " - "), never the bare `Route: <name>`, because the route files contain that heading.
 - [ ] No grader uses `tool_used: Skill`; a typed slash command loads the skill without a Skill call.
