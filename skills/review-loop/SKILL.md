@@ -9,20 +9,19 @@ The main session implements inline; every review round dispatches a **fresh** `r
 
 ## Review log
 
-A Markdown file per branch under the git directory, never in the scratchpad: `$(git rev-parse --git-path kirito-review/<branch with / replaced by ->.md)`, created with `mkdir -p` on its parent. Resolving through `git rev-parse --git-path` makes it per worktree and untracked, and it survives `/clear` and context compaction (a new session gets a new scratchpad, not a new git directory). Use its absolute path when handing it to the user. It is the single source of truth for loop state. It holds:
+A Markdown file per branch under the git directory, never in the scratchpad: `$(git rev-parse --git-path kirito-review/<branch with / replaced by ->.md)`, created with `mkdir -p` on its parent. That path is per worktree and untracked, and it survives `/clear` and compaction. Give the user its absolute path. It is the single source of truth for loop state. It holds:
 
 - `## Handoff` - what a fresh session needs to resume without re-exploring (see "Handoff" below).
 - `## Spec` - task spec and acceptance criteria, written once before round 1 and left byte-identical afterwards.
 - `## Snapshots` - one line per round: `R<n>: <tree-sha>`.
 - `## Findings` - one line per finding: `[R<n>-#<id>] <severity> <axis> <class> file:line, file:line - issue → <status>`. `<axis>` is `standards` or `spec`; `<class>` is the short name of the defect kind; the locations are every place the class occurs, comma-separated.
 
-Severities: `must-fix`, `should-fix`, `nit`, `question` (the reviewer needs the author's clarification), `pre-existing` (the defect sits in code the round's diff did not add or change).
-A defect in code the diff did not add or change is always `pre-existing`, whatever its weight, never `must-fix` or `should-fix`, so a bug the change did not introduce never blocks it.
+Severities: `must-fix`, `should-fix`, `nit`, `question` (the reviewer needs the author's clarification), `pre-existing` (the defect sits in code the round's diff did not add or change; whatever its weight it is never `must-fix` or `should-fix`, so a bug the change did not introduce never blocks it).
 A `must-fix` needs evidence - the failing output of a command the reviewer ran, or the quoted standard or spec line the diff breaks; without it the finding is at most `should-fix`.
 
-Axes: every finding sits on one of two axes. **Standards** asks whether the change follows the repo's documented coding standards and the smell baseline in `code-smells.md` (next to this file). **Spec** asks whether the change does what the log's `## Spec` asked. A change can pass one axis and fail the other, so report them apart and never merge or rerank across axes.
+Axes: every finding sits on one of two. **Standards:** does the change follow the repo's documented coding standards and the smell baseline in `code-smells.md` (next to this file)? **Spec:** does it do what the log's `## Spec` asked? Report them apart; never merge or rerank across axes.
 
-Findings are by class: one finding per kind of defect, listing every location. A new location of a class already in the log is never a new finding: add it to the existing finding (same id, locations extended). The status stays as it is, except `FIXED`, which reopens as `OPEN` because the class is not fully fixed.
+One finding per class of defect, listing every location. A new location of a logged class extends that finding (same id) and is never a new one. The status stays, except `FIXED`, which reopens as `OPEN`.
 
 Statuses:
 
@@ -44,7 +43,7 @@ The `## Handoff` section is written by the main session at `pr` route step 0 whe
 - delegate mode: on or off;
 - last snapshot reviewed: the tree SHA of the latest `## Snapshots` line, or `none` before round 1.
 
-The same step writes `## Spec` (the task spec and acceptance criteria, taken from the spec and tickets, with each decision log entry applied over the lines it changes) if it is still empty, because a session resuming later has no memory to rebuild it from. A session resuming from the log reads `## Handoff` instead of re-exploring the repo. It re-verifies the base with the rule below and takes the last snapshot as the previous snapshot of the next incremental round; with `none`, it starts at round 1.
+The same step writes `## Spec` if it is still empty (the task spec and acceptance criteria from the spec and tickets, with each decision log entry applied over the lines it changes), since a resuming session cannot rebuild it. A session resuming from the log reads `## Handoff` instead of re-exploring, re-verifies the base, and takes the last snapshot as the previous snapshot of the next incremental round; with `none`, it starts at round 1.
 
 ## Fixes in delegate mode
 
@@ -53,13 +52,13 @@ Read `delegate mode` from the log's `## Handoff` when resuming; only `on` change
 - **Inline:** the main session fixes any finding whose fix touches at most 2 files and changes no interface (exports, signatures, schemas, wire formats), whatever its severity - except a `must-fix` on a `haiku` ticket not yet escalated, which always goes to the batch on Sonnet.
 - **Batch:** every remaining finding goes to ONE fresh `implementer` dispatch (new `Agent` call, never `SendMessage`) for the whole batch. The prompt lists each finding's id, class, and locations, plus the spec path, and tells it to read only the listed files and what they import, and to leave tests, lint, and typecheck green per "Pre-review checks" below. Dispatch it with `model: opus` when any finding sits on a `Model: opus` ticket. Otherwise dispatch it with `model: sonnet` when any finding sits on a ticket that is escalated, has `Model: sonnet` or no `Model:` line, or is a `haiku` ticket with a `must-fix` (escalate it per the `feature` route and add the escalation note to the log); a batch of only unescalated `haiku` tickets with no `must-fix` runs with `model: haiku`.
 - **Crash:** a batch implementer that dies before it hands back is retried per "Retry by cause" in the `feature` route, and each retry gets a note in the log with the implementer's agent id. When the batch is dropped after two retries, its findings stay `OPEN` and go to the user before the next round.
-- **Retro candidates:** when the loop stops or passes, list each ticket the log or ticket files show as escalated, retried, or dropped, with its implementer transcript path as in the `feature` route's "Retro candidates", and suggest `/retro <path>`. Never invoke `retro`; it is user-only. Skip the list when nothing went wrong.
+- **Retro candidates:** when the loop stops or passes, list tickets shown as escalated, retried, or dropped as in the `feature` route's "Retro candidates" (never invoke `retro`; it is user-only). Skip the list when nothing went wrong.
 
 Read the implementer's diff and run the pre-review checks yourself before the next snapshot. Answering, `WONTFIX`, and `DISPUTED` stay with the main session.
 
 ## Snapshot
 
-Take a snapshot of the working tree before each round - it captures uncommitted and untracked files without touching the real index or making a commit:
+Snapshot the working tree before each round; this captures uncommitted and untracked files without touching the real index or making a commit:
 
 ```bash
 idx="$(git rev-parse --git-path index).snap"; command cp -f "$(git rev-parse --git-path index)" "$idx" && GIT_INDEX_FILE="$idx" git add -A && GIT_INDEX_FILE="$idx" git write-tree; command rm -f "$idx"
@@ -80,7 +79,7 @@ At most **3 rounds, gate included**. Every round follows the `pr-review` checkli
 1. **Round 1 - full review** of `<merge-base>..<snapshot>`, using the reviewer prompt below.
 2. **Later rounds - incremental**: verify every `FIXED`, `ANSWERED`, and `DISPUTED` item, then review only the diff since the previous reviewed snapshot.
 
-Between rounds the main session handles every `OPEN` item: fix it (`FIXED`), answer it (`ANSWERED`), or record `WONTFIX` / `DISPUTED` with a reason. Outside delegate mode the main session fixes every item inline. Run the pre-review checks (above) before the next snapshot. `should-fix`, `nit`, `question`, and `pre-existing` alone never trigger another round.
+Between rounds the main session handles every `OPEN` item: fix it (`FIXED`), answer it (`ANSWERED`), or record `WONTFIX` / `DISPUTED` with a reason. Outside delegate mode it fixes every item inline. Run the pre-review checks before the next snapshot. `should-fix`, `nit`, `question`, and `pre-existing` alone never trigger another round.
 
 **Commit before the round you expect to pass.** The gate reviews the committed `HEAD`, so uncommitted work is outside it. Commit all work before that round - the Git rules in `CLAUDE.md` (protected branches, PR size, commit format) apply, and committing needs the user's go-ahead. A clean round 1 on a committed `HEAD` passes in one round.
 
@@ -100,13 +99,13 @@ A round is the **gate** when all of these hold:
 
 The main session sets `Gate candidate: yes` in the prompt when the first condition holds. A gate-candidate round also returns the `pr-review` `## Review Summary` and `## Self-review` block for `HEAD`, in English. Only when the round then meets the other three conditions does the main session write the marker, exactly as the `pr-review` skill's step 5 shows. A verdict of Request changes, or any unresolved 🔴 Blocker, means the round is not the gate; fix, commit, and run the next round.
 
-The `## Self-review` block covers the whole loop: its `(fixed: <n>)` counts every `must-fix` the log marks `FIXED`, and its Findings list each of them with how it was fixed. Its Checklist ticks reflect the groups walked across all rounds, not only the gate round. A 💬 Question leaves the verdict to the reviewer: the main session records it as `ANSWERED` in the log and shows it to the user with the **Needs human review** list.
+The `## Self-review` block covers the whole loop: `(fixed: <n>)` counts every `must-fix` the log marks `FIXED`, its Findings list each with how it was fixed, and its Checklist ticks reflect the groups walked across all rounds. A 💬 Question leaves the verdict to the reviewer: record it as `ANSWERED` in the log and show it to the user with the **Needs human review** list.
 
 Any commit after the gate - even a nit fix - invalidates the marker and the `## Self-review` SHA; the one exception is a rebase restamp (see "Before push"). The next round reviews only `git diff <gated tree> <new HEAD tree>`, takes the gated snapshot as its previous snapshot, and counts toward the 3-round cap. When the gate passed in round 3, that round would be a 4th: stop and ask the user whether to allow it.
 
 ## Recurring classes
 
-Do this in the commit step before the round you expect to pass, so the entries sit in the committed `HEAD` that round reviews and the marker never needs an exemption. A gate round has zero `must-fix`, so every class that needs a rule is already in the log by then; a class first raised in a round that then fails is proposed before the next round. List each `must-fix` class in the log's `## Findings` and propose, per class, one of:
+Do this in the commit step before the round you expect to pass, so the entries sit in the `HEAD` that round reviews. A class first raised in a round that then fails is proposed before the next round. For each `must-fix` class in the log, propose one of:
 
 - a `REVIEW.md` entry at the repo root;
 - a lint rule, when the project's linter can express the class.
@@ -115,7 +114,7 @@ A class that recurs although `REVIEW.md` already lists it is proposed as a lint 
 
 Entry format (defined here only): one entry per class - the class name, the rule in one line, one short example.
 
-The user approves EACH entry or rule before it is written; an unapproved one is dropped. No file is created until the first entry is approved. Approved entries and lint rules are committed with the rest of the work before that round, so the gate reviews them; the commit-after-gate rule in "Gate" stays unchanged.
+The user approves EACH entry or rule before it is written; an unapproved one is dropped, and no file is created before the first approval. Approved entries commit with the rest of the work before that round, so the gate reviews them.
 
 ## pr-review checklist
 
