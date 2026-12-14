@@ -41,3 +41,20 @@ Kept on purpose, since each traces to a real failure or is the single definition
 | `review-loop` reviewer prompt | "Batch reads and commands into as few tool calls as you can" removed | Process prescription |
 | `reviewer` count line, Needs-human-review bullets | Examples and background clause trimmed | Aside |
 | `implementer` step 3 | "Done when" reworded shorter, same criteria | Process prescription |
+
+## 07: repo rules file (`CLAUDE-huykrito.md`)
+
+Words before -> after: 2437 -> 2375. The five `rules` eval cases were regenerated with `inline-rules.py` so they hold the cut text.
+
+Kept on purpose: every `[guardrail]` rule with its force, the branch, commit, PR and enforced-rules rules (hook-checked), the Vietnamese and plain-hyphen rules, the no-install brief line, and each rule the 2026-12-02 retro added. Most of the file is a gate or a failure-born rule, so the cut is small by design.
+
+| Where | Change | Category |
+|---|---|---|
+| Ground every answer | "The user acts on these answers - an honest gap beats a confident guess." removed | Repeated reason |
+| Review own changes | "(no separate full re-review)" removed | Restated elsewhere |
+| Subagents earn their cost | "recall degrades well before the 1M limit" and "route verbose output through a subagent or hook" removed | Aside |
+| Business figures | "removing it takes a force-push" removed | Repeated reason |
+| Keep spec, plan, and code consistent | "incomplete" and "before proceeding" removed | Aside |
+| Reproduce bugs first | "so the fix targets the root cause" removed | Repeated reason |
+| No package installs | Sentence joined to the verbatim brief line | Process prescription |
+| Draft third-party messages, Explain code suggestions | Reflowed, same rule | Aside |

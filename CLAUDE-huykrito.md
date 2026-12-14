@@ -21,8 +21,7 @@ then keep working.
   the official docs) and put the proof beside the claim: a `file:line`, command output, or a link to the
   exact page plus a short verbatim quote; with no public source, name the evidence (file, command,
   date). Label each claim verified, sourced, or unknown, say "I don't know" for unknowns, and correct
-  any earlier claim the check contradicts. A document other people read ends with a Sources list. The
-  user acts on these answers - an honest gap beats a confident guess.
+  any earlier claim the check contradicts. A document other people read ends with a Sources list.
 - Invoke a skill when the task clearly matches its description. This outranks plugin hooks demanding
   invocation on any chance of a match - each unneeded skill dilutes context.
 - **Look before reporting something out of reach** - before saying a service, database, or tool is
@@ -69,7 +68,7 @@ then keep working.
   `docs/specs/`, `docs/plans/`) and ship them in the PR; the plan-mode file
   under `~/.claude/plans/` is scratch. The next reader of the PR sees only what the repo holds.
 - **Keep spec, plan, and code consistent** - when implementation or tests show the spec or plan is
-  wrong, incomplete, or built on a bad assumption, stop and reconcile before proceeding: update the
+  wrong or built on a bad assumption, stop and reconcile: update the
   spec when intended behaviour changes, the plan when only the approach changes, both when both do,
   neither for implementation-only fixes. A task is complete only when spec, plan, code, and tests
   agree.
@@ -82,9 +81,7 @@ then keep working.
   spec as amended by the log.
 - **Review own changes with the `review-loop` skill only when the user asks to open or update a PR** -
   not after each implementation. For work written in this session it outranks `code-review`,
-  `caveman-review`, and `cavecrew-reviewer`. The loop
-  runs at most 3 rounds, and a round that reviews the committed `HEAD` and finds no `must-fix` is the
-  `pr-review` gate (no separate full re-review). A project's `pr-review` runs inside a fresh `reviewer`
+  `caveman-review`, and `cavecrew-reviewer`. The loop runs at most 3 rounds, and a round that reviews the committed `HEAD` and finds no `must-fix` is the `pr-review` gate. A project's `pr-review` runs inside a fresh `reviewer`
   agent, so review stays independent of the author; a push blocked by a pr-review gate means: run a
   review-loop round on the committed `HEAD`. `reviewer`
   runs on Opus 5.5, medium effort, pinned in `~/.claude/agents/reviewer.md` - dispatch it with no
@@ -94,8 +91,7 @@ then keep working.
   none, build it from the zones in `~/.claude/agents/reviewer.md`.
 - **Subagents earn their cost** - beyond review, delegate work whose raw output would exceed ~25K
   tokens (codebase sweeps, log scans, full test runs) to Sonnet 5.5, medium effort; handle the rest
-  inline - recall on specifics degrades well before the 1M limit. Route verbose output (test logs, API
-  dumps) through a subagent or hook that returns only the summary. A skill whose frontmatter sets
+  inline. A skill whose frontmatter sets
   `context: fork` already runs in its own agent: call it with the Skill tool alone, never inside an
   `Agent` call.
 - **Probes never set the exit code** - in a chained Bash command, a lookup that may find nothing
@@ -106,7 +102,7 @@ then keep working.
 ## Bugs, lint, and tests
 
 - **Reproduce bugs first, end to end** - as close as possible to how an end user hits it, with a test
-  that goes red on it, so the fix targets the root cause.
+  that goes red on it.
 - **Fix what you see** - lint errors, test failures, and flaky tests get fixed even when your task did
   not cause them: small ones inline; for a large one, describe the scope and ask before starting.
 
@@ -139,8 +135,7 @@ then keep working.
   package or tool not already in the project: `uvx`, `pipx`, `pip install`, `npx -y` or `npx <pkg>`
   not in `node_modules/.bin`, `npm i <pkg>` or `-g`, `brew install`, `cargo`/`go`/`gem install`, and
   any substitute installer. A missing tool is a reason to stop and ask, never to fetch one. Non-fork
-  subagents load this file; the built-in Explore, Plan, and web-fetch agents skip it. Every Explore and
-  Plan brief carries this line verbatim: "Do not install, fetch, or run any package or tool not already
+  subagents load this file; the built-in Explore, Plan, and web-fetch agents skip it, so every Explore and Plan brief carries this line verbatim: "Do not install, fetch, or run any package or tool not already
   in the project (uvx, pipx, pip install, npx -y, npm i, brew install...). If you need one, stop and
   report the exact command and why." The optional `SubagentStart` hook (`hooks/subagent-rules.sh`)
   injects it for them. `ask` rules in `~/.claude/settings.json` back this up, but they match command
@@ -149,7 +144,7 @@ then keep working.
   (from BigQuery, a screenshot, or the user's queries) go only in chat. Commits, PR bodies and
   comments, code comments, test data, specs, plans, and docs get a qualitative description ("higher
   than", "a smaller base") or synthetic values. When unsure whether a number is real, treat it as real
-  and ask - once pushed, a figure survives in history and removing it takes a force-push.
+  and ask: a pushed figure survives in history.
 
 ## Code quality
 

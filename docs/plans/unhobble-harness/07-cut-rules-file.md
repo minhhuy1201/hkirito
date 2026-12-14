@@ -8,7 +8,7 @@ Spec: docs/specs/unhobble-harness.md (approved). Decision log: docs/decisions/un
 
 **Model:** sonnet - needs judgment on which rules stay.
 
-**Status:** todo
+**Status:** done (cut list: docs/plans/unhobble-harness/cut-list.md)
 
 - [ ] A cut list: each removed or rewritten rule, with its article category and why it can go (or the eval case that shows it).
 - [ ] Word counts before and after for each file changed.
