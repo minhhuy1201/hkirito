@@ -10,10 +10,10 @@ Do not install, fetch, or run any package or tool not already in the project (uv
 
 **Model:** sonnet - the smoke run may expose failures that need fixing
 
-**Status:** todo
+**Status:** done
 
-- [ ] Network sweep: every outbound request call (`fetch(`, `http.get`, `https.request`, and similar) in the vendored `scripts/` is local (`127.0.0.1`, the page under test) or unreachable behind a block; the hand-back lists each hit and its class
-- [ ] `diff -r` against upstream `952435f6` lists only `LICENSE` and files tickets 02, 03, and 04 changed, and each is named in `THIRD_PARTY.md` or the provenance comment
-- [ ] Offline smoke: build a sample page with the starter, then run the checker and the finish gate on it with a local Chrome; they run without a crash or a network error (content `FAIL`s are fine). Skip with a note when no Chrome is found
-- [ ] `node --check` passes on every script
-- [ ] No em dash in added lines of `THIRD_PARTY.md`
+- [x] Network sweep: every outbound request call (`fetch(`, `http.get`, `https.request`, and similar) in the vendored `scripts/` is local (`127.0.0.1`, the page under test) or unreachable behind a block; the hand-back lists each hit and its class
+- [x] `diff -r` against upstream `952435f6` lists only `LICENSE` and files tickets 02, 03, and 04 changed, and each is named in `THIRD_PARTY.md` or the provenance comment
+- [x] Offline smoke: build a sample page with the starter, then run the checker and the finish gate on it with a local Chrome; they run without a crash or a network error (content `FAIL`s are fine). Skip with a note when no Chrome is found
+- [x] `node --check` passes on every script
+- [x] No em dash in added lines of `THIRD_PARTY.md`

@@ -50,11 +50,24 @@ Skills and output styles in this repo are copied from, or adapted from, the proj
 
 ## Leonxlnx/taste-skill
 
-- Source: https://github.com/Leonxlnx/taste-skill, commit `12af471f`, folder `skills/taste-skill`
+- Source: https://github.com/Leonxlnx/taste-skill, commit `952435f6` (tasteskill 2.5.1), folder `skills/taste-skill`
 - Copyright (c) 2026 Leonxlnx
 - License: MIT, full text in `skills/design-taste-frontend/LICENSE`
-- Used in: `design-taste-frontend` (vendored). It replaces the retired `redesign-existing-projects` skill (upstream `skills/redesign-skill`, last full version at `e04409a4`, retired at `f6831c5d`); redesigns follow its "Redesign, restyle or review" route. Its scripts need Node 22+ and a local Chrome, Edge, or Chromium. Changes: open-collection search and download in `scripts/assets.mjs` stop with a notice before any request, so the skill makes no network calls of its own (`--credits` and `--help` still run; the search code stays for upstream syncs). The instructions that pointed to that search are removed from the generated sheet (`scripts/draw.mjs`, including its unused query builder), the inspector hints (`scripts/lib/rules.mjs`), `SKILL.md`, `README.md`, the `imagery` text of two directions in `library/directions.json`, `references/imagery.md` (§2, §3, §8, §10, §11), and `references/scenes.md`. Built pages may still load picsum.photos photographs, Google Fonts and Fontshare (`api.fontshare.com`) stylesheets in the browser, including the inspector's Chrome.
-- Reviewed up to commit `952435f6` (v2.5.1) and not taken. v2.5.0 replaces the direction-sheet and app-screen pipeline this copy uses, deletes or rewrites every file the changes above patch, and adds scripts that make network calls of their own (`scripts/photos.mjs` to Wikimedia Commons and picsum.photos, `scripts/icons.mjs` to jsDelivr). Moving to v2.5 is a new vendor with its own audit, not a sync.
+- Used in: `design-taste-frontend` (vendored, all upstream assets kept). It replaces the retired `redesign-existing-projects` skill (upstream `skills/redesign-skill`, last full version at `e04409a4`, retired at `f6831c5d`); redesigns follow its "Redesign, restyle or review" route. Its scripts need Node 22+ and a local Chrome, Edge, or Chromium.
+- Rule: the skill's own scripts make no network calls. Every subcommand that would reach the internet stops with a notice, before any request, naming the offline path (client files, `photos.mjs pick`, or inline SVG). The upstream request code stays in place, unreachable, for easier syncs.
+- `scripts/photos.mjs`: `search` is blocked for all input (notice, exit 1). `fetch` makes no request for an id whose files already exist in `assets/photos/img` (frames marked `local`): it copies them, writes `credits.json`, and prints the `<img>`. For any id that needs a download it prints the notice and exits 1 before any request, and a call that mixes both kinds exits 1 before copying anything. `pick`, `list`, and `credits` are unchanged.
+- `scripts/icons.mjs`: `apps` and `list` run, from the local `assets/icons/index.json`. `fetch`, `get`, `scan`, `find`, `check`, and `measure` are blocked (notice, exit 1); the downloader itself also throws before any request. Icons come from the client or are drawn as inline SVG.
+- Rewritten instructions and hint strings (text only, no logic): everything that told the agent to run `photos.mjs search`, a download `photos.mjs fetch`, or an icon download now points to client files, `photos.mjs pick`, `photos.mjs fetch` for `local` frames, or inline SVG. Changed files besides `scripts/photos.mjs` and `scripts/icons.mjs`:
+  - `SKILL.md` (also carries the provenance comment) and `LICENSE` (added)
+  - `scripts/consistency.mjs` (the `product-shown` hint)
+  - `references/`: `cards.md`, `diagrams.md`, `effects-objects.md`, `effects-usage.md`, `icons.md`, `layout-v4.md`, `photos.md`, `sections-library.md`, `sections.md`, `system.md`
+  - `assets/layout/`: `deal.mjs`, `heroes.json`
+  - `assets/diagrams/`: `demo.html`, `diagram.js`, `lab.html`, `mount.js`, `presets.json`
+  - `assets/ui/`: `base.css`, `index.json`, and `meta.json` of `apps`, `diff-review`, `files`, `integrations`, `pipeline-board`
+  - `assets/components/fx-logos/meta.json`, `assets/icons/icon.css`, `assets/starter.html`
+- Kept as upstream: `assets/icons/demo/` (929 SVGs and `demo.html`, no network calls; no instruction points to them), the photograph library, and all other assets.
+- Browser loads still allowed: the starter's Google Fonts links and the photograph URLs in built pages (picsum.photos, Wikimedia Commons) are loaded by the viewer's browser, including the checker's Chrome. They are not calls by the skill's scripts. The scripts' own `fetch` calls target `127.0.0.1` (Chrome DevTools) or the page under test.
+- History: vendored at `12af471f` (2.1.x). tasteskill 2.5.0 replaced the direction-sheet and app-screen pipeline, so that pipeline (dashboards, admin, settings) is dropped; the 2.1.x copy stays in git history. Files upstream deleted, including the old `evals/`, are removed.
 
 ## MIT License text
 

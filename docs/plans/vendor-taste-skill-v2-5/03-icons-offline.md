@@ -12,7 +12,7 @@ Do not install, fetch, or run any package or tool not already in the project (uv
 
 **Model:** sonnet - must trace every path to the downloader and add guards
 
-**Status:** todo
+**Status:** done
 
 - [ ] Under a preload that makes `fetch` exit 9, every download subcommand exits 1 with the notice, never 9
 - [ ] Under the same preload, every subcommand listed as offline exits 0 (or with its normal usage error), never 9

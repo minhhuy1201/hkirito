@@ -14,10 +14,10 @@ Do not install, fetch, or run any package or tool not already in the project (uv
 
 **Model:** sonnet - replaces about 1,630 files, above the haiku limit of 2
 
-**Status:** todo
+**Status:** done
 
-- [ ] `diff -r` between upstream `952435f6` `skills/taste-skill` and the vendored folder lists only the added `LICENSE`
-- [ ] The `LICENSE` text matches the upstream repo-root `LICENSE` at `952435f6`
-- [ ] `git check-attr kirito-vendored` reports `set` for a file under the vendored folder
-- [ ] `node --check` passes on every `.mjs` file under the vendored `scripts/`
-- [ ] `SKILL.md` frontmatter `name` is still `design-taste-frontend`
+- [x] `diff -r` between upstream `952435f6` `skills/taste-skill` and the vendored folder lists only the added `LICENSE`
+- [x] The `LICENSE` text matches the upstream repo-root `LICENSE` at `952435f6`
+- [x] `git check-attr kirito-vendored` reports `set` for a file under the vendored folder
+- [x] `node --check` passes on every `.mjs` file under the vendored `scripts/`
+- [x] `SKILL.md` frontmatter `name` is still `design-taste-frontend`

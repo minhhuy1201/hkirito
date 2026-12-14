@@ -12,11 +12,11 @@ Do not install, fetch, or run any package or tool not already in the project (uv
 
 **Model:** sonnet - adds a branching rule to a CLI and edits many instruction files
 
-**Status:** todo
+**Status:** done
 
-- [ ] Under a preload that makes `fetch` exit 9, `fetch` and `search` (with typical arguments) exit 1 with the notice, never 9
-- [ ] Under the same preload, `pick`, `list`, and `credits` exit 0
-- [ ] `grep -rn "photos.mjs search\|photos.mjs fetch"` over the vendored `SKILL.md`, `references/`, and `scripts/` finds no instruction to run them (the guarded dispatch itself is fine)
-- [ ] The checker's `product-shown` hint names an offline source
-- [ ] `node --check` passes on every changed script
-- [ ] The hand-back lists every file changed and why
+- [x] Under a preload that makes `fetch` exit 9, `fetch` and `search` (with typical arguments) exit 1 with the notice, never 9
+- [x] Under the same preload, `pick`, `list`, and `credits` exit 0
+- [x] `grep -rn "photos.mjs search\|photos.mjs fetch"` over the vendored `SKILL.md`, `references/`, and `scripts/` finds no instruction to run them (the guarded dispatch itself is fine)
+- [x] The checker's `product-shown` hint names an offline source
+- [x] `node --check` passes on every changed script
+- [x] The hand-back lists every file changed and why
