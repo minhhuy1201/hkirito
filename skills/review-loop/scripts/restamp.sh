@@ -20,7 +20,8 @@ head="$(git rev-parse HEAD)"
 reviewed=""
 if [ -f "$marker" ]; then reviewed="$(tr -d '[:space:]' < "$marker")"; fi
 if [ -z "$reviewed" ] && [ -n "$pr" ]; then
-  reviewed="$(gh pr view "$pr" --json body -q .body | sed -n 's/.*<!-- pr-review: sha=\([0-9a-f]*\) -->.*/\1/p' | head -1)"
+  pr_body="$(gh pr view "$pr" --json body -q .body)" || { echo "gh pr view $pr failed; nothing written" >&2; exit 2; }
+  reviewed="$(printf '%s\n' "$pr_body" | sed -n 's/.*<!-- pr-review: sha=\([0-9a-f]*\) -->.*/\1/p' | head -1)"
 fi
 if [ -z "$reviewed" ]; then
   echo "no reviewed sha: $marker is missing and no PR body sha was found" >&2
@@ -54,7 +55,7 @@ fi
 body_file="$(mktemp)"
 trap 'rm -f "$body_file"' EXIT
 if [ -n "$pr" ]; then
-  body="$(gh pr view "$pr" --json body -q .body)"
+  body="$(gh pr view "$pr" --json body -q .body)" || { echo "gh pr view $pr failed; nothing written" >&2; exit 2; }
   printf '%s\n' "$body" | sed "s/<!-- pr-review: sha=[0-9a-f]* -->/<!-- pr-review: sha=$head -->/" > "$body_file"
   if ! grep -q "<!-- pr-review: sha=$head -->" "$body_file"; then
     echo "PR #$pr body has no replaceable <!-- pr-review: sha=<lowercase hex> --> line; nothing written" >&2
@@ -62,11 +63,11 @@ if [ -n "$pr" ]; then
   fi
 fi
 
+if [ -n "$pr" ]; then
+  gh pr edit "$pr" --body-file "$body_file" >/dev/null || { echo "gh pr edit $pr failed; nothing written" >&2; exit 2; }
+  echo "PR #$pr Self-review sha -> $head"
+fi
+
 mkdir -p "$root/.claude"
 echo "$head" > "$marker"
-echo
 echo "marker: $reviewed -> $head"
-
-if [ -z "$pr" ]; then exit 0; fi
-gh pr edit "$pr" --body-file "$body_file" >/dev/null
-echo "PR #$pr Self-review sha -> $head"
