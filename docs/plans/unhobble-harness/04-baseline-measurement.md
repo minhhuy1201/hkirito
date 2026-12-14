@@ -8,7 +8,7 @@ Spec: docs/specs/unhobble-harness.md (approved). Decision log: docs/decisions/un
 
 **Model:** sonnet - coordinates author steps (trust prompt, /usage) and records results.
 
-**Status:** todo
+**Status:** done (8 of 8 pass; /usage difference still for the author to record, see eval-plugin/baseline-2026-12-14.md)
 
 - [ ] Per-case verdict, total list-price estimate, and the author's /usage difference are recorded in the eval folder as a dated baseline result (no business figures; plan-usage percentages are fine).
 - [ ] Baseline failures are listed as pre-existing gaps; they do not enter the later "still passes" check.
