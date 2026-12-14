@@ -7,6 +7,7 @@ Skills and output styles in this repo are copied from, or adapted from, the proj
 - Source: https://github.com/mattpocock/skills, commit `49dd158`
 - Copyright (c) 2026 Matt Pocock
 - Used in: `grilling`, `grill-with-docs`, `domain-modeling`, `tdd`, `codebase-design`, `diagnosing-bugs`, `prototype`, `improve-codebase-architecture`, `retro`, `handoff`, `writing-for-agents`, `to-spec` (adapted), `to-tickets` (adapted), `learn` (renamed from `teach`)
+- `grilling` is modified: the design tree is rooted in the user's stated goal, side branches go in a non-blocking **Side ideas** list, and a reference the user gave counts as a fact. A future upstream sync keeps these lines
 - `retro` is adapted from mattpocock `retro` plus pstack `reflect` (see the pstack section): rewritten with an extractor script, shared routing rules, and an approval step
 - Added at commit `5beb35b`: `wait-what`, `to-questionnaire`, `wizard`, `research` (copied), `wayfinder` (adapted: map and tickets are files, no issue tracker), and the two review axes plus the smell baseline in `review-loop` (adapted from `code-review`)
 - Synced at commit `7739eae`: the fresh-context line in `grilling`, `research`, `improve-codebase-architecture`, `codebase-design`; plus the idea from `implement-spec` at `a496f55` (a fresh implementer per ticket) in the `feature` route's delegate mode
