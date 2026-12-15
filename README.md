@@ -14,12 +14,13 @@ The router prints its choice first. If it guessed wrong, say so in your next mes
 
 ---
 
-## The six routes
+## The seven routes
 
 | Route | Use it for | What runs |
 |---|---|---|
 | **feature** | New behaviour that spans modules or needs decisions | interview -> spec with `flow-map` diagrams -> tickets -> test-first per ticket -> commit |
 | **small** | A copy fix, config change, one function | test (or run the app and look) -> commit |
+| **ui** | Make existing app UI look designed: hierarchy, tokens, states, polish, no new behaviour | agree a direction -> design review -> build and look -> deslop -> commit |
 | **bug** | Something broken, throwing, failing, or slow | reproduce -> regression test -> fix -> commit |
 | **understand** | "How does X work?", "Why is it like this?", "Show me the flow" | `how` / `why` / `explain` / `research` / `flow-map`, no code edits |
 | **refactor** | Restructure without changing behaviour | design the module -> subtract -> tests stay green -> commit |
@@ -30,6 +31,7 @@ flowchart LR
     T(["/kirito-mode TASK"]) --> R{route}
     R --> F[feature] --> FIN
     R --> S[small] --> FIN
+    R --> UI[ui] --> FIN
     R --> B[bug] --> FIN
     R --> X[refactor] --> FIN
     R --> U[understand] --> ANS([answer, no code edits])
@@ -112,6 +114,7 @@ flowchart LR
     R -->|small| S1{"1-2 files, no interface change?"}
     S1 -->|yes| S2[tdd or run the app] --> FIN
     S1 -->|no| S3[to-tickets] --> S2
+    R -->|ui| UI1["[interface-design direction]"] --> UI2["[interface-design-review]"] --> UI3[interface-design build, run the app] --> UI4[interface-design-deslop] --> FIN
     R -->|bug| B1[diagnosing-bugs + regression test] --> FIN
     R -->|refactor| X1["codebase-design [+ improve-codebase-architecture]"] --> X2[subtract, tdd] --> FIN
     R -->|understand| U1[how / why / explain / research / flow-map]
@@ -132,6 +135,8 @@ Steps in `[brackets]` run only when they're needed:
 - `[architect]` runs when tickets cross a module seam, and `interrogate` joins it only when the design is contested.
 - `[blast-radius]` runs only when the diff touches a public interface, schema, data format, or widely imported export.
 - `[+ improve-codebase-architecture]` is an optional search for refactor candidates.
+- `[interface-design direction]` runs when the project has no `.interface-design/system.md` or the direction is unclear, and waits for you to confirm it.
+- `[interface-design-review]` runs when existing screens change. It only reports; its Blockers become the work list.
 
 Spec: [`docs/specs/kirito-mode.md`](docs/specs/kirito-mode.md). Plan: [`docs/plans/kirito-mode.md`](docs/plans/kirito-mode.md).
 
@@ -344,4 +349,4 @@ THIRD_PARTY.md     upstream sources and licenses
 
 ## Credits
 
-Many skills are copied or adapted from [mattpocock/skills](https://github.com/mattpocock/skills) and [cursor/plugins pstack](https://github.com/cursor/plugins/tree/main/pstack), both MIT licensed, from [tt-a1i/archify](https://github.com/tt-a1i/archify), Apache-2.0, and from [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill), MIT (`design-taste-frontend`, which also covers redesigns of existing pages; vendored with its network search turned off). Each vendored skill carries a comment naming its upstream repo and commit. See [THIRD_PARTY.md](THIRD_PARTY.md).
+Many skills are copied or adapted from [mattpocock/skills](https://github.com/mattpocock/skills) and [cursor/plugins pstack](https://github.com/cursor/plugins/tree/main/pstack), both MIT licensed, from [tt-a1i/archify](https://github.com/tt-a1i/archify), Apache-2.0, and from [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill), MIT (`design-taste-frontend`, which also covers redesigns of existing pages; vendored with its network search turned off), and from [Dammyjay93/interface-design](https://github.com/Dammyjay93/interface-design), MIT (`interface-design` for dashboards, admin panels, and app UI, plus `interface-design-review` and `interface-design-deslop`, which the `ui` route runs and you can also type). Each vendored skill carries a comment naming its upstream repo and commit. See [THIRD_PARTY.md](THIRD_PARTY.md).

@@ -1,6 +1,6 @@
 # Third-party notices
 
-Skills and output styles in this repo are copied from, or adapted from, the projects below. `mattpocock/skills`, `cursor/plugins`, and the `skills/` folder of `JuliusBrussee/caveman` before 3.0.0 are MIT licensed (caveman 3.0.0+ is Apache-2.0; hkirito takes only ideas from it); `tt-a1i/archify` is Apache-2.0; `Leonxlnx/taste-skill` is MIT. Each copied `SKILL.md` or output style carries a provenance comment naming its source and commit.
+Skills and output styles in this repo are copied from, or adapted from, the projects below. `mattpocock/skills`, `cursor/plugins`, and the `skills/` folder of `JuliusBrussee/caveman` before 3.0.0 are MIT licensed (caveman 3.0.0+ is Apache-2.0; hkirito takes only ideas from it); `tt-a1i/archify` is Apache-2.0; `Leonxlnx/taste-skill` and `Dammyjay93/interface-design` are MIT. Each copied `SKILL.md` or output style carries a provenance comment naming its source and commit.
 
 ## mattpocock/skills
 
@@ -70,6 +70,16 @@ Skills and output styles in this repo are copied from, or adapted from, the proj
 - Kept as upstream: `assets/icons/demo/` (929 SVGs and `demo.html`, no network calls; no instruction points to them), the photograph library, and all other assets.
 - Browser loads still allowed: the starter's Google Fonts links and the photograph URLs in built pages (picsum.photos, Wikimedia Commons) are loaded by the viewer's browser, including the checker's Chrome. They are not calls by the skill's scripts. The scripts' own `fetch` calls target `127.0.0.1` (Chrome DevTools) or the page under test.
 - History: vendored at `12af471f` (2.1.x). tasteskill 2.5.0 replaced the direction-sheet and app-screen pipeline, so that pipeline (dashboards, admin, settings) is dropped; the 2.1.x copy stays in git history. Files upstream deleted, including the old `evals/`, are removed.
+
+## Dammyjay93/interface-design
+
+- Source: https://github.com/Dammyjay93/interface-design, commit `2f9be320` (plugin version 2026.6.20.1332)
+- Copyright (c) 2026 Damola Akinleye
+- License: MIT, full text in `LICENSE` inside each of the three skill folders
+- Used in: `interface-design` (from `.claude/skills/interface-design/SKILL.md`), `interface-design-review` (from `.claude/commands/design-review.md`), `interface-design-deslop` (from `.claude/commands/design-deslop.md`). Upstream ships the two commands as plugin commands named `interface-design:design-review` and `interface-design:design-deslop`; a skill name cannot hold a colon, so both became skills under new names. Unlike the upstream commands, both are model-invocable, so the `kirito-mode` `ui` route can run them; the user can still type them.
+- Changed text: the `name` in the two command skills, every `/interface-design:design-review` and `/interface-design:design-deslop` reference renamed to `/interface-design-review` and `/interface-design-deslop`, and the provenance comment in each `SKILL.md`. Everything else is upstream text, em dashes included.
+- Not copied: `.claude/skills/interface-design/agents/openai.yaml` (Codex only), `reference/` (no instruction points to it), `website/`, the plugin manifests, and the version-bump git hook.
+- No scripts and no network calls. The skill writes `.interface-design/system.md` in the project only after the user agrees to save.
 
 ## MIT License text
 
