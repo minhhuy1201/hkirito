@@ -1,6 +1,6 @@
 ---
 name: kirito-mode
-description: "Spec-driven router. Use for /kirito-mode <task>: classify the task (feature, small change, bug, question, refactor, PR) and run the matching flow of skills, ending in tidy and a commit."
+description: "Spec-driven router. Use for /kirito-mode <task>: classify the task (feature, small change, UI polish, bug, question, refactor, PR) and run the matching flow of skills, ending in tidy and a commit."
 disable-model-invocation: true
 argument-hint: "[--delegate] <task or request>"
 ---
@@ -18,7 +18,8 @@ Then state in your own words the user's goal, the problem they are solving, and,
 | Route | Pick it when | Flow (details in `routes/`) |
 |---|---|---|
 | `feature` | New behaviour or a design change that spans modules or needs decisions | [how] -> `grill-with-docs` -> `to-spec` + `flow-map` -> [`architect` + `interrogate`] -> `to-tickets` -> `tdd` per ticket -> `tidy` -> commit |
-| `small` | Short, contained change (UI tweak, copy, config, one function) | 1-2 files: `tdd` or a run-the-app check -> `tidy` -> commit. Several files or an interface change: `to-tickets` first |
+| `small` | Short, contained change (one known UI tweak, copy, config, one function) | 1-2 files: `tdd` or a run-the-app check -> `tidy` -> commit. Several files or an interface change: `to-tickets` first |
+| `ui` | Improve existing app UI (look, hierarchy, consistency, polish) with no new behaviour | [`interface-design` direction] -> [`interface-design-review`] -> `interface-design` build -> `interface-design-deslop` -> `tidy` -> commit |
 | `bug` | Something is broken, throwing, failing, or slow | `diagnosing-bugs` (ends in a regression test) -> `tidy` -> commit |
 | `understand` | The user wants to know how or why, and nothing should change | `how` / `why` / `explain` / `research` / `flow-map` |
 | `refactor` | Restructure with no behaviour change | `codebase-design` [+ `improve-codebase-architecture`] -> `tdd` -> `tidy` -> commit |
@@ -30,7 +31,7 @@ Signals: files touched, a changed interface, schema, or public API, new behaviou
 
 Read `routes/<route>.md` and follow it.
 
-A bracketed step runs only when its condition holds: `[how]` when the area is unfamiliar, `[architect]` when the tickets cross a module seam, `[interrogate]` when the design is contested, `[blast-radius]` when the diff touches something other code depends on.
+A bracketed step runs only when its condition holds: `[how]` when the area is unfamiliar, `[architect]` when the tickets cross a module seam, `[interrogate]` when the design is contested, `[blast-radius]` when the diff touches something other code depends on, `[interface-design direction]` when `.interface-design/system.md` is missing or the direction is unclear, `[interface-design-review]` when existing screens change.
 
 `pr <log path>` (a review log path after `pr`) routes straight to `pr` and resumes from that log.
 

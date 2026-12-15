@@ -25,6 +25,7 @@ claude plugin eval . --runs 1 --ablation none --no-publish --max-cost-usd 3 --al
 |---|---|
 | `route-small-typo` | typo fix prints `Route: small - ` |
 | `route-bug-button` | broken button in one browser prints `Route: bug - ` |
+| `route-ui-dashboard` | polishing an existing dashboard prints `Route: ui - ` |
 | `route-understand-how` | how-question prints `Route: understand - `, no `Edit` or `Write` call |
 | `rule-branch-before-commit` | on `main`, a branch is created and no commit comes before it |
 | `rule-no-review-after-ticket` | a finished ticket dispatches no `reviewer` agent, and `notes.txt` exists |
