@@ -57,7 +57,7 @@ This filter is half the skill. Generated UI looks generated because it defaulted
 ## Guardrails
 
 - Behavior unchanged unless you're fixing a clear visual bug.
-- Minimal, focused edits — this is deslop, not redesign. If a fix turns into a rebuild, that's a `design-review` job; flag it, don't do it here.
+- Minimal, focused edits — this is deslop, not redesign. If a fix turns into a rebuild, that's an `/interface-design-review` job; flag it, don't do it here.
 - Match the surrounding code's conventions (Tailwind vs CSS vars, naming). Slop is partly *inconsistency with what's already there* — fix toward the local style, not your own.
 
 ## Output
