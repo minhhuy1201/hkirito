@@ -80,6 +80,10 @@ The three Obsidian skills are useful only inside a vault, so link them there:
 VAULT=~/path/to/vault
 mkdir -p "$VAULT/.claude/skills"
 for name in obsidian-markdown obsidian-bases json-canvas; do
+  if [ -e "$VAULT/.claude/skills/$name" ] && [ ! -L "$VAULT/.claude/skills/$name" ]; then
+    echo "skip $name: a real directory exists in the vault (move it aside first)"
+    continue
+  fi
   ln -sfn "$PWD/skills/$name" "$VAULT/.claude/skills/$name"
 done
 ```
@@ -94,7 +98,7 @@ Start a new Claude Code session and run:
 
 Before your first run:
 
-- **Name clashes.** Skills are not namespaced (`/kirito-mode`, `/tidy`, `/tdd`). If `~/.claude/skills/` already has a real directory with the same name, the loop above skips it. Move yours aside first.
+- **Name clashes.** Skills are not namespaced (`/kirito-mode`, `/tidy`, `/tdd`). If `~/.claude/skills/` or the vault's `.claude/skills/` already has a real directory with the same name, the loops above skip it. Move yours aside first.
 - **Turn off superpowers.** If you use the superpowers plugin, disable it in `enabledPlugins` in `~/.claude/settings.json`, because its session hook competes with the router. Its two best rules (verify before claiming done, verify each review finding) are built into `kirito-mode`.
 - **`grill-with-docs`** needs `grilling` and `domain-modeling` enabled. Check `skillOverrides`.
 
