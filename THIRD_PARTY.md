@@ -1,6 +1,6 @@
 # Third-party notices
 
-Skills and output styles in this repo are copied from, or adapted from, the projects below. `mattpocock/skills`, `cursor/plugins`, and the `skills/` folder of `JuliusBrussee/caveman` before 3.0.0 are MIT licensed (caveman 3.0.0+ is Apache-2.0; hkirito takes only ideas from it); `tt-a1i/archify` is Apache-2.0; `Leonxlnx/taste-skill` and `Dammyjay93/interface-design` are MIT. Each copied `SKILL.md` or output style carries a provenance comment naming its source and commit.
+Skills and output styles in this repo are copied from, or adapted from, the projects below. `mattpocock/skills`, `cursor/plugins`, and the `skills/` folder of `JuliusBrussee/caveman` before 3.0.0 are MIT licensed (caveman 3.0.0+ is Apache-2.0; hkirito takes only ideas from it); `tt-a1i/archify` is Apache-2.0; `Leonxlnx/taste-skill`, `Dammyjay93/interface-design`, `obsidianmd/obsidian-skills`, and `fastapi/fastapi` are MIT; `google/skills` is Apache-2.0. Each copied `SKILL.md` or output style carries a provenance comment naming its source and commit.
 
 ## mattpocock/skills
 
@@ -80,6 +80,33 @@ Skills and output styles in this repo are copied from, or adapted from, the proj
 - Changed text: the `name` in the two command skills, every `/interface-design:design-review` and `/interface-design:design-deslop` reference renamed to `/interface-design-review` and `/interface-design-deslop`, and the provenance comment in each `SKILL.md`. Everything else is upstream text, em dashes included.
 - Not copied: `.claude/skills/interface-design/agents/openai.yaml` (Codex only), `reference/` (no instruction points to it), `website/`, the plugin manifests, and the version-bump git hook.
 - No scripts and no network calls. The skill writes `.interface-design/system.md` in the project only after the user agrees to save.
+
+## obsidianmd/obsidian-skills
+
+- Source: https://github.com/obsidianmd/obsidian-skills, commit `43d0e1fa`
+- Copyright (c) 2026 Steph Ango (@kepano)
+- License: MIT, full text in `LICENSE` inside each of the three skill folders
+- Used in: `obsidian-markdown`, `obsidian-bases`, `json-canvas` (from `plugins/obsidian/skills/`). Only the provenance comment in each `SKILL.md` is added; everything else is upstream text.
+- Not copied: `obsidian-cli` (needs the running desktop app), `obsidian-headless` (needs a Sync or Publish subscription), `defuddle` and `knap` (each needs a global npm package), and the plugin manifests. `obsidian-markdown` still names the `obsidian-cli` skill in one sentence.
+- No scripts and no network calls. Link these three into an Obsidian vault's `.claude/skills/`, not into `~/.claude/skills/`, so their descriptions stay out of code repos.
+
+## fastapi/fastapi
+
+- Source: https://github.com/fastapi/fastapi, commit `fa942656`
+- Copyright (c) 2018 Sebastián Ramírez
+- License: MIT, full text in `skills/fastapi/LICENSE`
+- Used in: `fastapi` (from `fastapi/.agents/skills/fastapi/`)
+- Removed: `references/fastapi-cloud.md` and the bullet that points to it (it suggests a hosted product and its plugin). The provenance comment is added. Everything else is upstream text.
+- No scripts and no network calls.
+
+## google/skills
+
+- Source: https://github.com/google/skills, commit `a971ccc4` (skill version 1.1.3)
+- License: Apache-2.0, full text in `skills/bigquery-optimization/LICENSE`. Upstream ships no NOTICE file.
+- Used in: `bigquery-optimization` (from `skills/cloud/bigquery-optimization/`)
+- Removed: `references/attribution.md` and the Usage Attribution section, which tagged every `gcloud` command and HTTP request with the skill name (upstream allows this opt-out), and the step that installs companion skills with `npx`. The dead link to `bigquery-observability` is now plain text. The provenance comment is added. All changes are in `SKILL.md`; the other references are upstream text.
+- Not copied: the companion skills `bigquery-observability` and `bigquery-troubleshooting`. The skill names them and works without them.
+- No scripts. Its examples run `gcloud` and `bq` on the user's own project, and it asks for confirmation before any change.
 
 ## MIT License text
 

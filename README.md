@@ -59,6 +59,7 @@ cd ~/hkirito
 mkdir -p ~/.claude/skills ~/.claude/agents
 for d in skills/*/; do
   name=$(basename "$d")
+  case "$name" in obsidian-*|json-canvas) continue ;; esac # vault only, see below
   if [ -e ~/.claude/skills/$name ] && [ ! -L ~/.claude/skills/$name ]; then
     echo "skip $name: a real directory exists in ~/.claude/skills (move it aside first)"
     continue
@@ -71,6 +72,16 @@ ln -sfn "$PWD/agents/implementer.md" ~/.claude/agents/implementer.md
 # optional: terse caveman style for every reply, doc, and PR
 mkdir -p ~/.claude/output-styles
 ln -sfn "$PWD/output-styles/caveman.md" ~/.claude/output-styles/caveman.md
+```
+
+The three Obsidian skills are useful only inside a vault, so link them there:
+
+```bash
+VAULT=~/path/to/vault
+mkdir -p "$VAULT/.claude/skills"
+for name in obsidian-markdown obsidian-bases json-canvas; do
+  ln -sfn "$PWD/skills/$name" "$VAULT/.claude/skills/$name"
+done
 ```
 
 To turn the style on everywhere, add `"outputStyle": "caveman"` to `~/.claude/settings.json` and restart Claude Code. Code and code comments stay normal. The level switch (`/caveman`) and commit messages (`caveman-commit`) need the external [caveman](https://github.com/JuliusBrussee/caveman) skills, when available.
@@ -349,4 +360,4 @@ THIRD_PARTY.md     upstream sources and licenses
 
 ## Credits
 
-Many skills are copied or adapted from [mattpocock/skills](https://github.com/mattpocock/skills) and [cursor/plugins pstack](https://github.com/cursor/plugins/tree/main/pstack), both MIT licensed, from [tt-a1i/archify](https://github.com/tt-a1i/archify), Apache-2.0, and from [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill), MIT (`design-taste-frontend`, which also covers redesigns of existing pages; vendored with its network search turned off), and from [Dammyjay93/interface-design](https://github.com/Dammyjay93/interface-design), MIT (`interface-design` for dashboards, admin panels, and app UI, plus `interface-design-review` and `interface-design-deslop`, which the `ui` route runs and you can also type). Each vendored skill carries a comment naming its upstream repo and commit. See [THIRD_PARTY.md](THIRD_PARTY.md).
+Many skills are copied or adapted from [mattpocock/skills](https://github.com/mattpocock/skills) and [cursor/plugins pstack](https://github.com/cursor/plugins/tree/main/pstack), both MIT licensed, from [tt-a1i/archify](https://github.com/tt-a1i/archify), Apache-2.0, and from [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill), MIT (`design-taste-frontend`, which also covers redesigns of existing pages; vendored with its network search turned off), and from [Dammyjay93/interface-design](https://github.com/Dammyjay93/interface-design), MIT (`interface-design` for dashboards, admin panels, and app UI, plus `interface-design-review` and `interface-design-deslop`, which the `ui` route runs and you can also type). From [obsidianmd/obsidian-skills](https://github.com/obsidianmd/obsidian-skills), MIT, come `obsidian-markdown`, `obsidian-bases`, and `json-canvas`; from [fastapi/fastapi](https://github.com/fastapi/fastapi), MIT, `fastapi`; from [google/skills](https://github.com/google/skills), Apache-2.0, `bigquery-optimization` (usage tagging removed). Each vendored skill carries a comment naming its upstream repo and commit. See [THIRD_PARTY.md](THIRD_PARTY.md).
