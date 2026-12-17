@@ -172,9 +172,9 @@ Spec: [`docs/specs/kirito-mode.md`](docs/specs/kirito-mode.md). Plan: [`docs/pla
 <details>
 <summary><b>Delegate mode: one fresh agent per ticket</b></summary>
 
-`/kirito-mode --delegate <task>` hands each feature ticket to a fresh `implementer` subagent while the main session runs Sonnet 5.5.
+The `feature` route hands each ticket to a fresh `implementer` subagent by default, while the main session runs Sonnet 5.5 and goes from ticket to ticket without stopping. `--inline` turns it off and implements in the main session.
 
-1. The `feature` route stops once you approve the ticket breakdown. It then asks you to `/clear`, switch to Sonnet 5.5, and run `/kirito-mode --delegate feature <plan dir>`. Later spec or plan work starts a new Opus session.
+1. The `feature` route stops once you approve the ticket breakdown. It then asks you to `/clear`, switch to Sonnet 5.5, and run `/kirito-mode feature <plan dir>`. Later spec or plan work starts a new Opus session.
 2. `to-tickets` tags each ticket `Model: haiku` (mechanical work), `Model: opus` (a migration of a schema, stored data, or a wire format, or a ticket with a measured performance target), or `Model: sonnet` (everything else). A Haiku ticket that fails its checks twice, or draws a `must-fix`, is re-dispatched once on Sonnet.
 3. An implementer is done only when tests, lint, and typecheck pass.
 4. An implementer that dies before it hands back has crashed. A crash is not a failed check, so it never counts toward the Haiku escalation. The session runs `git status`, names any half-written files in the retry prompt, then retries by cause (flow below). Each retry writes `Retried: <n> (<cause>) agent-<agentId>` into the ticket, so the record survives `/clear`.

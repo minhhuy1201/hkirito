@@ -66,10 +66,10 @@ then keep working.
   loop, relay, fixes): Sonnet 5.5 in the main session; both medium effort. The prompt cache is per
   model, so switch only at a cleared boundary: write the handoff, stop, and ask the user to `/clear`,
   `/model <x>`, then resume; a session that starts on the wrong model asks before its first line. The
-  choice is theirs, the session only asks. Delegate mode (only the user turns it on:
-  `/kirito-mode --delegate`, or asking for `implementer` by name) hands each ticket to a fresh
-  `implementer` on the model its `Model:` tag names - `to-tickets` sets the tag, the `kirito-mode`
-  `feature` route owns escalation.
+  choice is theirs, the session only asks. Delegate mode (the `kirito-mode` `feature` route's default;
+  `--inline` turns it off) hands each ticket to a fresh `implementer` on the model its `Model:` tag
+  names, ticket after ticket without stopping - `to-tickets` sets the tag, the `feature` route owns
+  escalation.
 - **Specs and plans live in the repo** - write them into the project's docs folder (e.g.
   `docs/specs/`, `docs/plans/`) and ship them in the PR; the plan-mode file
   under `~/.claude/plans/` is scratch. The next reader of the PR sees only what the repo holds.

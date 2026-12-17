@@ -2,7 +2,7 @@
 name: kirito-mode
 description: "Spec-driven router. Use for /kirito-mode <task>: classify the task (feature, small change, UI polish, bug, question, refactor, PR) and run the matching flow of skills, ending in tidy and a commit."
 disable-model-invocation: true
-argument-hint: "[--delegate] <task or request>"
+argument-hint: "[--inline] <task or request>"
 ---
 
 # Kirito mode
@@ -37,7 +37,7 @@ A bracketed step runs only when its condition holds: `[how]` when the area is un
 
 `feature <plan dir>` (a plan directory after `feature`) routes straight to `feature` step 6: read the spec and the tickets in that directory instead of re-exploring, then implement.
 
-`--delegate` (also accepted before the resume entry: `--delegate feature <plan dir>`), or the user asking for `implementer` by name, turns on delegate mode, which only the `feature` route uses (step 6). On any other route, say it does not apply and work inline.
+Delegate mode is on by default for the `feature` route (step 6), the only route that uses it: each ticket goes to a fresh `implementer`, so the main session's context stays small and the run goes from ticket to ticket without a `/clear`. `--inline` (also accepted before the resume entry: `--inline feature <plan dir>`), or the user asking to implement inline, turns it off. `--delegate` is still accepted and changes nothing. On any other route, say delegate mode does not apply and work inline.
 
 ## 3. Rules for every route
 
