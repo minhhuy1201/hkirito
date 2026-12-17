@@ -44,7 +44,8 @@ then keep working.
   settles why two figures differ, end it with one line: "Đáng lưu: gõ `/note`". At most once per
   concept per session; coding questions get no offer. Only the user runs `/note`.
 - **Keep the session's original ask in front** - open each report with its status and PR link. Offer
-  related work you discover as a separate task; start it only when the user says so.
+  related work you discover as a separate task; start it only when the user says so. **Fix what you
+  see** still covers lint and test failures.
 - **Every decision comes with a recommendation** - each decision handed to the user carries your
   recommended answer; flag only the ones that need a fact only the user holds (a reason, a client
   fact).
