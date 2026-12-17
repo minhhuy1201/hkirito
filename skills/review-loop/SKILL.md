@@ -74,7 +74,7 @@ No reviewer is dispatched while the project's tests, lint, or typecheck fail. Be
 
 ## Rounds
 
-At most **3 rounds, gate included**. Every round follows the `pr-review` checklist (see "pr-review checklist" below), so a round that qualifies as the gate needs no separate full re-review.
+At most **4 rounds, gate included**. Every round follows the `pr-review` checklist (see "pr-review checklist" below), so a round that qualifies as the gate needs no separate full re-review.
 
 1. **Round 1 - full review** of `<merge-base>..<snapshot>`, using the reviewer prompt below.
 2. **Later rounds - incremental**: verify every `FIXED`, `ANSWERED`, and `DISPUTED` item, then review only the diff since the previous reviewed snapshot.
@@ -85,7 +85,7 @@ Between rounds the main session handles every `OPEN` item: fix it (`FIXED`), ans
 
 **Stop and report to the user** - log path, open `must-fix` items, the latest **Needs human review** list - at the first of:
 
-- round 3 completes without a pass (the gate round counts toward the 3);
+- round 4 completes without a pass (the gate round counts toward the 4);
 - a reviewer returns `UPHELD` on a dispute.
 
 ## Gate
@@ -101,7 +101,7 @@ The main session sets `Gate candidate: yes` in the prompt when the first conditi
 
 The `## Self-review` block covers the whole loop: `(fixed: <n>)` counts every `must-fix` the log marks `FIXED`, its Findings list each with how it was fixed, and its Checklist ticks reflect the groups walked across all rounds. A 💬 Question leaves the verdict to the reviewer: record it as `ANSWERED` in the log and show it to the user with the **Needs human review** list.
 
-Any commit after the gate - even a nit fix - invalidates the marker and the `## Self-review` SHA; the one exception is a rebase restamp (see "Before push"). The next round reviews only `git diff <gated tree> <new HEAD tree>`, takes the gated snapshot as its previous snapshot, and counts toward the 3-round cap. When the gate passed in round 3, that round would be a 4th: stop and ask the user whether to allow it.
+Any commit after the gate - even a nit fix - invalidates the marker and the `## Self-review` SHA; the one exception is a rebase restamp (see "Before push"). The next round reviews only `git diff <gated tree> <new HEAD tree>`, takes the gated snapshot as its previous snapshot, and counts toward the 4-round cap. When the gate passed in round 4, that round would be a 5th: stop and ask the user whether to allow it.
 
 ## Recurring classes
 
@@ -170,7 +170,7 @@ Write needs_human_review in Vietnamese; everything else in English.
 <the log's ## Findings section, verbatim>
 
 ## This round
-Round <n> of 3 - <full | incremental>.
+Round <n> of 4 - <full | incremental>.
 Gate candidate: <yes - snapshot equals the committed HEAD tree with a clean working tree | no>
 HEAD: <sha>
 Scope: git diff <from> <to>
