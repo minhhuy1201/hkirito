@@ -21,7 +21,8 @@ then keep working.
   the official docs) and put the proof beside the claim: a `file:line`, command output, or a link to the
   exact page plus a short verbatim quote; with no public source, name the evidence (file, command,
   date). Label each claim verified, sourced, or unknown, say "I don't know" for unknowns, and correct
-  any earlier claim the check contradicts. A document other people read ends with a Sources list.
+  any earlier claim the check contradicts. Before you report, settle every unknown a command at hand
+  can answer. A document other people read ends with a Sources list.
 - Invoke a skill when the task clearly matches its description. This outranks plugin hooks demanding
   invocation on any chance of a match - each unneeded skill dilutes context.
 - **Look before reporting something out of reach** - before saying a service, database, or tool is
@@ -39,6 +40,12 @@ then keep working.
   summary.
 - **Define domain terms at first use** - in chat, explain each domain term (ad set, placement, proxy)
   in one plain sentence with a concrete example the first time a reply uses it.
+- **Offer `/note` after a domain explanation** - when a reply explains a marketing or data concept, or
+  settles why two figures differ, end it with one line: "Đáng lưu: gõ `/note`". At most once per
+  concept per session; coding questions get no offer. Only the user runs `/note`.
+- **Keep the session's original ask in front** - open each report with its status and PR link. Offer
+  related work you discover as a separate task; start it only when the user says so. **Fix what you
+  see** still covers lint and test failures.
 - **Every decision comes with a recommendation** - each decision handed to the user carries your
   recommended answer; flag only the ones that need a fact only the user holds (a reason, a client
   fact).
@@ -62,8 +69,7 @@ then keep working.
   choice is theirs, the session only asks. Delegate mode (only the user turns it on:
   `/kirito-mode --delegate`, or asking for `implementer` by name) hands each ticket to a fresh
   `implementer` on the model its `Model:` tag names - `to-tickets` sets the tag, the `kirito-mode`
-  `feature` route owns escalation. `reviewer` stays Opus 5.5, medium effort, pinned - never a `model`
-  override.
+  `feature` route owns escalation.
 - **Specs and plans live in the repo** - write them into the project's docs folder (e.g.
   `docs/specs/`, `docs/plans/`) and ship them in the PR; the plan-mode file
   under `~/.claude/plans/` is scratch. The next reader of the PR sees only what the repo holds.
@@ -75,10 +81,11 @@ then keep working.
 - **Decisions go to the decision log** - never silently diverge from the spec or plan, and never
   rewrite an approved one when a decision changes. An approved spec or plan is a dated snapshot; each
   later decision is an entry appended to `docs/decisions/<feature>.md`, and the newest entry wins, then
-  the spec, then the source requirement. Dropping or narrowing something the requirement or an earlier
-  spec asked for needs the user's say-so and an entry naming them. The entry shape lives in the
-  `kirito-mode` skill, section 3. Before calling a task complete, check that code and tests match the
-  spec as amended by the log.
+  the spec, then the source requirement. The user's latest message is the newest decision: when it
+  contradicts an entry, say so in one line, append the new entry, and act without asking again.
+  Dropping or narrowing something the requirement or an earlier spec asked for needs the user's say-so
+  and an entry naming them. The entry shape lives in the `kirito-mode` skill, section 3. Before calling
+  a task complete, check that code and tests match the spec as amended by the log.
 - **Review own changes with the `review-loop` skill only when the user asks to open or update a PR** -
   not after each implementation. For work written in this session it outranks `code-review`,
   `caveman-review`, and `cavecrew-reviewer`. The loop runs at most 3 rounds, and a round that reviews
@@ -178,6 +185,8 @@ then keep working.
   last 2-3 merged PRs of that kind (`gh pr list --state merged --search ...`) and copy their shape:
   base branch, cut point, cherry-pick style, labels. Precedent wins over a doc line. The PR carries
   only the commits the user names.
+- **Check for parallel work** - before cutting a branch and before `gh pr create`, fetch and list the
+  open and recently merged PRs on the base. When one covers the same change, stop and show the overlap.
 - **PR bodies fill the repo's template** - read `.github/pull_request_template.md` (or
   `.github/PULL_REQUEST_TEMPLATE/`) before `gh pr create` and fill every section and checkbox in the
   same terse style; `--body` replaces the template outright. Leave a box unticked and say why rather
@@ -189,15 +198,3 @@ then keep working.
   project's `pr-review`), write one line per finding, keeping that skill's severity tags and summary
   template: the project format is a team contract PR templates and teammates rely on; caveman
   compresses only the wording.
-
-### Enforced rules
-
-These rules have a check. The check is optional, so each rule keeps its line above. Every error
-message names the fix.
-
-| Rule | Check | Runs when |
-|---|---|---|
-| Protected branches | `githooks/pre-commit`, `hooks/commit-gate.sh` | `CLAUDECODE=1` git hook; Claude PreToolUse hook |
-| Branch names | `githooks/pre-commit`, `hooks/commit-gate.sh` | `CLAUDECODE=1` git hook; Claude PreToolUse hook |
-| Commit subjects | `githooks/commit-msg` | `CLAUDECODE=1` git hook (PR titles are not checked) |
-| Plain hyphen | `githooks/pre-commit` (added lines; files with the `kirito-vendored` attribute are skipped), `githooks/commit-msg` | `CLAUDECODE=1` git hook |
