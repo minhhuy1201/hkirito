@@ -24,7 +24,7 @@ The router prints its choice first. If it guessed wrong, say so in your next mes
 | **bug** | Something broken, throwing, failing, or slow | reproduce -> regression test -> fix -> commit |
 | **understand** | "How does X work?", "Why is it like this?", "Show me the flow" | `how` / `why` / `explain` / `research` / `flow-map`, no code edits |
 | **refactor** | Restructure without changing behaviour | design the module -> subtract -> tests stay green -> commit |
-| **pr** | Open or update a pull request | checks green -> review loop (max 3 rounds) -> PR sketch -> `gh pr create` |
+| **pr** | Open or update a pull request | checks green -> review loop (max 4 rounds) -> PR sketch -> `gh pr create` |
 
 ```mermaid
 flowchart LR
@@ -46,7 +46,7 @@ Every route that changes code ends the same way: tests, lint, and typecheck pass
 - **The workflow is chosen for you.** You describe the task once and the router picks the skills.
 - **The design ships with the code.** Specs go to `docs/specs/<feature>.md` and plans to `docs/plans/<feature>/NN-<slug>.md`, so the PR carries its own design record. There is no issue tracker to set up.
 - **"Done" means checked.** Nothing is called done, fixed, or passing until the real test, lint, and typecheck commands have run.
-- **Review happens once, at the PR.** A fresh reviewer agent reads the diff, at most 3 rounds, and it never starts while a check is red.
+- **Review happens once, at the PR.** A fresh reviewer agent reads the diff, at most 4 rounds, and it never starts while a check is red.
 - **It keeps token cost down.** Opus 5.5 writes specs and plans and runs the reviewer, Sonnet 5.5 writes code. Models switch only after a `/clear`, so a model switch never re-bills the cache mid-conversation.
 - **It works where hooks are blocked.** Every flow runs with Claude hooks disabled. Hooks are optional extras.
 
@@ -138,7 +138,7 @@ flowchart LR
     PM -->|yes| P0
     PM -->|no| PX["/clear, Sonnet, resume from log"] --> P0
     PH -->|no| P0["[blast-radius]"]
-    P0 --> PC["tests, lint, typecheck green"] --> P1["review-loop: max 3 rounds, last clean round on HEAD is the gate"]
+    P0 --> PC["tests, lint, typecheck green"] --> P1["review-loop: max 4 rounds, last clean round on HEAD is the gate"]
     P1 --> PR["[REVIEW.md proposals, you approve each]"] --> P2[pr-sketch] --> P3[gh pr create]
 
     FIN[["checks green, spec/plan agree, tidy, branch check, commit"]]
@@ -162,7 +162,7 @@ Spec: [`docs/specs/kirito-mode.md`](docs/specs/kirito-mode.md). Plan: [`docs/pla
 
 - **Clean context.** If the session already did other work, the route writes a `## Handoff` into the branch's review log. The log lives under the git directory, so it survives `/clear` and never shows in `git status`. On Sonnet 5.5 the route goes on in the same session. On another model, you `/clear`, switch to Sonnet 5.5, and run `/kirito-mode pr <log path>`.
 - **Checks first.** Tests, lint, and typecheck must pass before every reviewer dispatch. A red check gets fixed without using a round. The reviewer gets the check output and a diff stat, and re-runs a check only when a finding needs more evidence.
-- **3 rounds, gate included.** Every round follows the `pr-review` checklist and reports on two axes: Standards and Spec. A round that reviews the committed `HEAD` and finds no `must-fix` is the gate, and it writes the marker when a `pr-review` skill exists. There's no separate full re-review. If round 3 still doesn't pass, the loop stops and hands over to you. Commit before the round you expect to pass.
+- **4 rounds, gate included.** Every round follows the `pr-review` checklist and reports on two axes: Standards and Spec. A round that reviews the committed `HEAD` and finds no `must-fix` is the gate, and it writes the marker when a `pr-review` skill exists. There's no separate full re-review. If round 4 still doesn't pass, the loop stops and hands over to you. Commit before the round you expect to pass.
 - **Findings by class.** Each kind of defect is one finding that lists every location, so one fix pass clears it.
 - **`REVIEW.md`.** Before the gate round, the main session proposes each `must-fix` class as a `REVIEW.md` entry (repo root) or a lint rule, and you approve each one. Implementers and reviewers read `REVIEW.md` before they start.
 - **Models.** Opus 5.5 runs specs, plans, and the `reviewer`, which is pinned and never overridden. Sonnet 5.5 runs the main session during implementation and the `pr` route. The prompt cache is per model, so a `/model` switch mid-conversation re-bills the whole context uncached. The session therefore switches only at a cleared boundary (`/clear`, `/model`, resume command), and it never switches for you.

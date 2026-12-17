@@ -88,7 +88,7 @@ then keep working.
   a task complete, check that code and tests match the spec as amended by the log.
 - **Review own changes with the `review-loop` skill only when the user asks to open or update a PR** -
   not after each implementation. For work written in this session it outranks `code-review`,
-  `caveman-review`, and `cavecrew-reviewer`. The loop runs at most 3 rounds, and a round that reviews
+  `caveman-review`, and `cavecrew-reviewer`. The loop runs at most 4 rounds, and a round that reviews
   the committed `HEAD` and finds no `must-fix` is the `pr-review` gate. A project's `pr-review` runs
   inside a fresh `reviewer` agent, so review stays independent of the author; a push blocked by a pr-review gate means: run a
   review-loop round on the committed `HEAD`. `reviewer`
