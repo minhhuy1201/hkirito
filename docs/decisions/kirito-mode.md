@@ -21,4 +21,4 @@ Spec: [docs/specs/kirito-mode.md](../specs/kirito-mode.md). The newest entry win
 - **Decided by:** user
 - **Decision:** routes and skills invoke the commit skill as `caveman-commit`, never `caveman:caveman-commit`.
 - **Reason:** the caveman skills are installed as user skills under `~/.claude/skills/`, not as a plugin, so `Skill(caveman:caveman-commit)` failed with "Unknown skill: caveman:caveman-commit" and the agent had to retry with the bare name.
-- **Changes:** spec Overview line and plan lines 11 and 81 that name `caveman:caveman-commit` now mean `caveman-commit`; `skills/kirito-mode/SKILL.md`, `skills/tidy/SKILL.md`, `output-styles/caveman.md` Boundaries.
+- **Changes:** spec Solution paragraph (line 17) and plan lines 11 and 81 that name `caveman:caveman-commit` now mean `caveman-commit`, and the `caveman:*` name in `docs/specs/vendor-pstack-matt.md` (line 108) now means the bare `caveman-*` names; `skills/kirito-mode/SKILL.md`, `skills/tidy/SKILL.md`, `output-styles/caveman.md` Boundaries.
