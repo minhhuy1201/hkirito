@@ -16,10 +16,11 @@ import re, shlex, sys
 
 COMMIT_LIKE = {"commit", "merge", "rebase", "cherry-pick", "revert", "pull", "am", "tag"}
 GLOBAL_WITH_ARG = {"-c", "-C", "--git-dir", "--work-tree", "--namespace", "--exec-path", "--config-env"}
-FALSE_VALUES = {"false", "no", "off", "0"}
+FALSE_VALUES = {"", "false", "no", "off", "0"}
+HEREDOC = re.compile(r"<<-?[ \t]*[\x27\"]?([A-Za-z_][A-Za-z0-9_]*)[\x27\"]?[^\n]*\n.*?\n[ \t]*\1[ \t]*(?=\n|$)", re.S)
 
 try:
-    lex = shlex.shlex(sys.stdin.read(), posix=True, punctuation_chars=";&|()<>\n")
+    lex = shlex.shlex(HEREDOC.sub("", sys.stdin.read()), posix=True, punctuation_chars=";&|()<>\n")
     lex.whitespace = " \t\r"
     lex.whitespace_split = True
     tokens = list(lex)
@@ -37,9 +38,10 @@ segments.append(current)
 
 for words in segments:
     env = {}
-    while words and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*=.*", words[0]):
+    while words and (re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*=.*", words[0]) or words[0] in ("env", "command")):
         key, _, value = words.pop(0).partition("=")
-        env[key] = value
+        if value or key.isupper():
+            env[key] = value
     if not words or words[0].rsplit("/", 1)[-1] != "git":
         continue
     configs = [(env[k].lower(), env.get("GIT_CONFIG_VALUE_" + k.rsplit("_", 1)[-1], "").lower())
@@ -56,6 +58,9 @@ for words in segments:
         continue
     subcommand, args = rest[0], rest[1:]
     if subcommand == "commit-tree":
+        print("unsigned")
+        break
+    if subcommand == "config" and any(a.lower() == "commit.gpgsign" for a in args) and args[-1].lower() in FALSE_VALUES:
         print("unsigned")
         break
     if subcommand not in COMMIT_LIKE:

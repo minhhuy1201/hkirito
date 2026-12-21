@@ -93,9 +93,9 @@ run_hook "$(payload "$t" false)"
 expect_block "a slash command with Vietnamese args is the ask"
 
 t="$work/j.jsonl"
-{ entry user "release these three PRs"; entry user "<command-name>/clear</command-name><command-args></command-args>"; entry assistant "$english"; } >"$t"
+{ entry user "chạy test đi"; entry user "<command-name>/clear</command-name><command-args></command-args>"; entry assistant "$english"; } >"$t"
 run_hook "$(payload "$t" false)"
-expect_silent "a slash command with no args does not change the ask"
+expect_block "a slash command with no args keeps the Vietnamese ask"
 
 t="$work/k.jsonl"
 { entry user "chạy test đi"; printf '%s\n' '{"type": "user", "isCompactSummary": true, "message": {"role": "user", "content": "This session is being continued from a previous conversation summary"}}'; entry assistant "$english"; } >"$t"

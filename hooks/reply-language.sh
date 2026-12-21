@@ -12,7 +12,8 @@ HOOK_INPUT="$(cat)" python3 - <<'PY'
 import json, os, re
 
 MIN_PROSE_CHARS = 200
-# Prefixes and skip flags follow skills/retro/scripts/extract.mjs, which classifies the same transcripts.
+# Skip flags match skills/retro/scripts/extract.mjs. Unlike it, slash-command args count as the ask and
+# <bash-input> is injected.
 INJECTED_PREFIXES = ("<local-command-", "<system-reminder>", "<task-notification>", "<bash-input>",
                      "<bash-stdout>", "<bash-stderr>", "base directory for this skill", "stop hook feedback")
 SKIPPED_FLAGS = ("isMeta", "isCompactSummary", "isVisibleInTranscriptOnly")
