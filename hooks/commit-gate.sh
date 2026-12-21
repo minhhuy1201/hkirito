@@ -1,13 +1,25 @@
 #!/usr/bin/env bash
-# Claude Code PreToolUse hook (matcher: Bash). Blocks `git commit` on a protected branch, on a badly named
-# branch, or before /tidy has run on the staged diff. Subject and em-dash checks live in githooks/, because
-# this hook sees the command, not the final message.
+# Claude Code PreToolUse hook (matcher: Bash). Blocks an unsigned commit (`git commit-tree`, `--no-gpg-sign`),
+# and `git commit` on a protected branch, on a badly named branch, or before /tidy has run on the staged diff.
+# Subject and em-dash checks live in githooks/, because this hook sees the command, not the final message.
 # Optional: only active after hooks/settings-snippet.json is pasted into ~/.claude/settings.json.
 set -uo pipefail
 
 input=$(cat)
 command=$(printf '%s' "$input" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("tool_input",{}).get("command",""))' 2>/dev/null) || exit 0
 cwd=$(printf '%s' "$input" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("cwd",""))' 2>/dev/null)
+
+# commit-tree and the opt-out flags skip commit signing and leave an unverified commit on GitHub.
+# Text inside quotes (a commit message that mentions these words) is dropped first, and the match stays
+# inside one simple command, so `git log --grep commit-tree` passes.
+unquoted=$(printf '%s' "$command" | sed -E "s/\"[^\"]*\"//g; s/'[^']*'//g")
+git_cmd='(^|[;&|(])[[:space:]]*git[[:space:]]+'
+git_opts='(-c[[:space:]]+[^[:space:]]+[[:space:]]+|-[^[:space:]]+[[:space:]]+)*'
+if printf '%s' "$unquoted" | grep -Eq "${git_cmd}${git_opts}commit-tree([[:space:]]|\$)" \
+  || printf '%s' "$unquoted" | grep -Eq "${git_cmd}[^;&|]*(--no-gpg-sign|commit\.gpgsign=false)"; then
+  echo "Blocked: this commit would not be signed. Use plain git commit so the commit is signed." >&2
+  exit 2
+fi
 
 printf '%s' "$command" | grep -Eq '(^|[;&|(]|&&)[[:space:]]*git[[:space:]]+(-[^ ]+[[:space:]]+)*commit([[:space:]]|$)' || exit 0
 
