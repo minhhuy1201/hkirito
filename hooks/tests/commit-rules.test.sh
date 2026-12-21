@@ -249,7 +249,8 @@ for cmd in 'git commit -m "docs: explain why commit-tree and --no-gpg-sign are b
   'git log --grep commit-tree' \
   'git help commit-tree' \
   "grep -rn 'commit.gpgsign=false' ." \
-  'git commit -m "docs: never use -c commit.gpgsign=false here"'; do
+  'git commit -m "docs: never use -c commit.gpgsign=false here"' \
+  'git -c commit.gpgsign commit -m "docs: x"'; do
   run_gate "$good" "$cmd" yes
   if [ "$gate_status" = 0 ]; then pass "gate leaves a command that only mentions an unsigned flag alone: $cmd"; else fail "gate leaves a command that only mentions an unsigned flag alone: $cmd (exit $gate_status)"; fi
 done

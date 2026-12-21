@@ -50,8 +50,8 @@ for words in segments:
     while rest and rest[0].startswith("-"):
         flag = rest.pop(0)
         if flag == "-c" and rest:
-            key, _, value = rest.pop(0).partition("=")
-            configs.append((key.lower(), value.lower()))
+            key, sep, value = rest.pop(0).partition("=")
+            configs.append((key.lower(), value.lower() if sep else "true"))
         elif flag in GLOBAL_WITH_ARG and rest:
             rest.pop(0)
     if not rest:
