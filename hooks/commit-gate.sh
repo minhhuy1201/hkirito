@@ -10,13 +10,61 @@ command=$(printf '%s' "$input" | python3 -c 'import json,sys; print(json.load(sy
 cwd=$(printf '%s' "$input" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("cwd",""))' 2>/dev/null)
 
 # commit-tree and the opt-out flags skip commit signing and leave an unverified commit on GitHub.
-# Text inside quotes (a commit message that mentions these words) is dropped first, and the match stays
-# inside one simple command, so `git log --grep commit-tree` passes.
-unquoted=$(printf '%s' "$command" | sed -E "s/\"[^\"]*\"//g; s/'[^']*'//g")
-git_cmd='(^|[;&|(])[[:space:]]*git[[:space:]]+'
-git_opts='(-c[[:space:]]+[^[:space:]]+[[:space:]]+|-[^[:space:]]+[[:space:]]+)*'
-if printf '%s' "$unquoted" | grep -Eq "${git_cmd}${git_opts}commit-tree([[:space:]]|\$)" \
-  || printf '%s' "$unquoted" | grep -Eq "${git_cmd}[^;&|]*(--no-gpg-sign|commit\.gpgsign=false)"; then
+# Tokenised per simple command, so a commit message that mentions these words passes.
+unsigned=$(printf '%s' "$command" | python3 -c '
+import re, shlex, sys
+
+COMMIT_LIKE = {"commit", "merge", "rebase", "cherry-pick", "revert", "pull", "am", "tag"}
+GLOBAL_WITH_ARG = {"-c", "-C", "--git-dir", "--work-tree", "--namespace", "--exec-path", "--config-env"}
+FALSE_VALUES = {"false", "no", "off", "0"}
+
+try:
+    lex = shlex.shlex(sys.stdin.read(), posix=True, punctuation_chars=";&|()<>\n")
+    lex.whitespace = " \t\r"
+    lex.whitespace_split = True
+    tokens = list(lex)
+except ValueError:
+    sys.exit(0)
+
+segments, current = [], []
+for token in tokens:
+    if re.fullmatch(r"[;&|()<>\n]+", token):
+        segments.append(current)
+        current = []
+    else:
+        current.append(token)
+segments.append(current)
+
+for words in segments:
+    env = {}
+    while words and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*=.*", words[0]):
+        key, _, value = words.pop(0).partition("=")
+        env[key] = value
+    if not words or words[0].rsplit("/", 1)[-1] != "git":
+        continue
+    configs = [(env[k].lower(), env.get("GIT_CONFIG_VALUE_" + k.rsplit("_", 1)[-1], "").lower())
+               for k in env if re.fullmatch(r"GIT_CONFIG_KEY_[0-9]+", k)]
+    rest = words[1:]
+    while rest and rest[0].startswith("-"):
+        flag = rest.pop(0)
+        if flag == "-c" and rest:
+            key, _, value = rest.pop(0).partition("=")
+            configs.append((key.lower(), value.lower()))
+        elif flag in GLOBAL_WITH_ARG and rest:
+            rest.pop(0)
+    if not rest:
+        continue
+    subcommand, args = rest[0], rest[1:]
+    if subcommand == "commit-tree":
+        print("unsigned")
+        break
+    if subcommand not in COMMIT_LIKE:
+        continue
+    if "--no-gpg-sign" in args or any(k == "commit.gpgsign" and v in FALSE_VALUES for k, v in configs):
+        print("unsigned")
+        break
+')
+if [ "$unsigned" = unsigned ]; then
   echo "Blocked: this commit would not be signed. Use plain git commit so the commit is signed." >&2
   exit 2
 fi

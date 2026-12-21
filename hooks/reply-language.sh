@@ -12,8 +12,11 @@ HOOK_INPUT="$(cat)" python3 - <<'PY'
 import json, os, re
 
 MIN_PROSE_CHARS = 200
-INJECTED_PREFIXES = ("<command-", "<local-command-", "<system-reminder>", "<task-notification>",
+# Prefixes and skip flags follow skills/retro/scripts/extract.mjs, which classifies the same transcripts.
+INJECTED_PREFIXES = ("<local-command-", "<system-reminder>", "<task-notification>", "<bash-input>",
                      "<bash-stdout>", "<bash-stderr>", "base directory for this skill", "stop hook feedback")
+SKIPPED_FLAGS = ("isMeta", "isCompactSummary", "isVisibleInTranscriptOnly")
+COMMAND_ARGS = re.compile(r"<command-args>(.*?)</command-args>", re.S)
 VIETNAMESE = re.compile(r"([ăâđêôơưàáảãạèéẻẽẹìíỉĩịòóỏõọùúủũụỳýỷỹỵ]|[\u1ea0-\u1ef9])")
 
 try:
@@ -42,12 +45,16 @@ for raw in lines:
         entry = json.loads(raw)
     except ValueError:
         continue
-    if not isinstance(entry, dict) or entry.get("isMeta"):
+    if not isinstance(entry, dict) or any(entry.get(flag) for flag in SKIPPED_FLAGS) or "toolUseResult" in entry:
         continue
     text = text_of((entry.get("message") or {}).get("content"))
     if entry.get("type") == "user":
-        if text.strip() and not text.strip().lower().startswith(INJECTED_PREFIXES):
-            ask, reply = text, []
+        stripped = text.strip()
+        if stripped.lower().startswith("<command-"):
+            match = COMMAND_ARGS.search(stripped)
+            stripped = match.group(1).strip() if match else ""
+        if stripped and not stripped.lower().startswith(INJECTED_PREFIXES):
+            ask, reply = stripped, []
     elif entry.get("type") == "assistant" and ask is not None:
         reply.append(text)
 

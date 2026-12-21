@@ -82,6 +82,26 @@ t="$work/g.jsonl"
 run_hook "$(payload "$t" false)"
 expect_block "an injected reminder does not count as the ask"
 
+t="$work/h.jsonl"
+{ entry user "chạy test đi"; entry user "<bash-input>git status</bash-input>"; entry assistant "$english"; } >"$t"
+run_hook "$(payload "$t" false)"
+expect_block "a shell entry typed with ! does not count as the ask"
+
+t="$work/i.jsonl"
+{ entry user "<command-name>/ship</command-name><command-args>giúp tôi release</command-args>"; entry assistant "$english"; } >"$t"
+run_hook "$(payload "$t" false)"
+expect_block "a slash command with Vietnamese args is the ask"
+
+t="$work/j.jsonl"
+{ entry user "release these three PRs"; entry user "<command-name>/clear</command-name><command-args></command-args>"; entry assistant "$english"; } >"$t"
+run_hook "$(payload "$t" false)"
+expect_silent "a slash command with no args does not change the ask"
+
+t="$work/k.jsonl"
+{ entry user "chạy test đi"; printf '%s\n' '{"type": "user", "isCompactSummary": true, "message": {"role": "user", "content": "This session is being continued from a previous conversation summary"}}'; entry assistant "$english"; } >"$t"
+run_hook "$(payload "$t" false)"
+expect_block "a compact summary does not count as the ask"
+
 run_hook "not json"
 expect_silent "a malformed payload stays silent"
 
