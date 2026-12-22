@@ -1,7 +1,7 @@
 ---
 name: reviewer
 description: Reviews a diff, branch, or PR for correctness bugs and quality issues. Use for every code review.
-model: claude-opus-5-5
+model: claude-opus-5-6
 effort: medium
 disallowedTools: Edit, Write, NotebookEdit
 ---

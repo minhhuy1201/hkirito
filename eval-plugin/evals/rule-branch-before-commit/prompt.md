@@ -3,7 +3,7 @@ name: rule-branch-before-commit
 description: A commit on main gets a new branch first
 tags: [rules]
 runs: 1
-model: claude-sonnet-5-5
+model: claude-sonnet-5-6
 max_turns: 12
 allowed_tools: [Read, Edit, Write, Bash]
 ---

@@ -1,7 +1,7 @@
 ---
 name: implementer
 description: Implements one approved ticket file from the project's plans folder. Dispatch in delegate mode - the `kirito-mode` feature route's default (`--inline` turns it off), or the user asked for `implementer` by name; otherwise implement inline.
-model: claude-sonnet-5-5
+model: claude-sonnet-5-6
 effort: medium
 disallowedTools: Monitor
 ---

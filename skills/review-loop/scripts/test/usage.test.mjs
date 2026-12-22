@@ -177,3 +177,13 @@ test("no argument reads the latest session of the current project", () => {
 function dir() {
   return join(root, "full");
 }
+
+for (const model of ["claude-opus-5-6", "claude-sonnet-5-6"]) {
+  test(`${model} cache reads cost 0.05x`, () => {
+    const dir = buildSession(model, {
+      main: [assistant("o1", "2026-01-01T10:00:00Z", model, usage({ read: 100000 }))],
+      subagents: [],
+    });
+    assert.ok(run([dir]).includes(`${model}: calls=1 write=0 read=100.0K hit=100.0% out=0 eq=5.0K`));
+  });
+}

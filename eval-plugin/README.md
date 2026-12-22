@@ -13,7 +13,7 @@ claude plugin eval . --runs 1 --ablation none --no-publish --max-cost-usd 3 --al
 ```
 
 - `--allow-tools` is required. `allowed_tools` in a case does not grant gated tools (`Edit`, `Write`, `Bash`). Without the flag the run prints "not granted" and the `no-edit` and `no-write` graders pass without testing anything. Narrow the grant per case where a case allows it.
-- Cases pin `model: claude-sonnet-5-5` in their frontmatter, so no `--model` flag is needed.
+- Cases pin `model: claude-sonnet-5-6` in their frontmatter, so no `--model` flag is needed.
 - The first run in a new folder asks you to trust it. Answer the prompt yourself. Do not pass `--trust-plugin` from a Claude session.
 - Cases `rule-*` need files or git state, so they also need `--scaffold`. Run `python3 inline-rules.py` first, and `python3 inline-rules.py --check` to confirm the cases hold the current rules file.
 - Reports stay local: `--no-publish`. Results go to `evals/results/` (ignored by git).
