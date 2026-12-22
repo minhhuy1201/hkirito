@@ -231,6 +231,34 @@ run_gate main 'git commit -m "docs: x" && git switch -c feat/y' yes
 if [ "$gate_status" = 2 ]; then pass "gate ignores a branch created after the commit"; else fail "gate ignores a branch created after the commit (exit $gate_status)"; fi
 run_gate main 'git commit -m "docs: use git checkout -b fix/z"' yes
 if [ "$gate_status" = 2 ]; then pass "gate ignores branch text inside the commit message"; else fail "gate ignores branch text inside the commit message (exit $gate_status)"; fi
+for cmd in 'git commit-tree HEAD^{tree} -p HEAD -m "docs: x"' \
+  'git commit --no-gpg-sign -m "docs: x"' \
+  'git -c commit.gpgsign=false commit -m "docs: x"' \
+  'git -c commit.gpgSign=false commit -m "docs: x"' \
+  'git -c "commit.gpgsign=false" commit -m "docs: x"' \
+  'git -c commit.gpgsign=no commit -m "docs: x"' \
+  'git -C /tmp/r commit-tree HEAD^{tree} -m "docs: x"' \
+  'GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=commit.gpgsign GIT_CONFIG_VALUE_0=false git commit -m "docs: x"' \
+  'git -c commit.gpgsign= commit -m "docs: x"' \
+  'env git commit-tree HEAD^{tree} -m "docs: x"' \
+  'git config commit.gpgsign false && git commit -m "docs: x"'; do
+  run_gate "$good" "$cmd" yes
+  if [ "$gate_status" = 2 ] && printf '%s' "$gate_err" | grep -q 'signed'; then pass "gate blocks an unsigned commit: $cmd"; else fail "gate blocks an unsigned commit: $cmd (exit $gate_status)"; fi
+done
+for cmd in 'git commit -m "docs: explain why commit-tree and --no-gpg-sign are blocked"' \
+  'git log --grep commit-tree' \
+  'git help commit-tree' \
+  "grep -rn 'commit.gpgsign=false' ." \
+  'git commit -m "docs: never use -c commit.gpgsign=false here"' \
+  'git -c commit.gpgsign commit -m "docs: x"'; do
+  run_gate "$good" "$cmd" yes
+  if [ "$gate_status" = 0 ]; then pass "gate leaves a command that only mentions an unsigned flag alone: $cmd"; else fail "gate leaves a command that only mentions an unsigned flag alone: $cmd (exit $gate_status)"; fi
+done
+heredoc=$'git commit -F - <<EOF\ndocs: x\n\ngit commit-tree is blocked\nEOF'
+run_gate "$good" "$heredoc" yes
+if [ "$gate_status" = 0 ]; then pass "gate ignores words inside a heredoc commit message"; else fail "gate ignores words inside a heredoc commit message (exit $gate_status)"; fi
+run_gate "$good" 'git add -A && git commit-tree HEAD^{tree} -m "docs: x"' yes
+if [ "$gate_status" = 2 ]; then pass "gate blocks commit-tree later in a chained command"; else fail "gate blocks commit-tree later in a chained command (exit $gate_status)"; fi
 run_gate main 'git status' no
 if [ "$gate_status" = 0 ]; then pass "gate ignores non-commit commands"; else fail "gate ignores non-commit commands (exit $gate_status)"; fi
 

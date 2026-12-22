@@ -8,7 +8,7 @@
 # written per pr-review step 5 when the verdict is Approve - by the session that
 # dispatched the reviewer agent, not by the reviewer itself.
 #
-# SCOPE — this is a *cooperative* guardrail, NOT a security boundary:
+# SCOPE - this is a *cooperative* guardrail, NOT a security boundary:
 #   - It only intercepts pushes made through Claude Code's Bash tool. A manual
 #     `git push` in a plain terminal is not seen by this hook.
 #   - The marker is an ordinary file; anything that can write the repo can forge it.

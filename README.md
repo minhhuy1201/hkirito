@@ -292,6 +292,17 @@ Review what it changed with `git diff` in hkirito (or in the project), then open
 </details>
 
 <details>
+<summary><b>Reply language hook (optional): Vietnamese replies to Vietnamese asks</b></summary>
+
+At the end of each turn, this hook reads the user's last message and the reply written since then. When the message is Vietnamese and the reply is long English prose (code blocks and inline code do not count), it keeps the turn going and asks for the reply in Vietnamese. It makes no model call.
+
+| Hook | Where it works | Setup |
+|---|---|---|
+| `Stop` | Machines where Claude hooks are allowed | Merge `hooks/settings-snippet-reply-language.json` into `hooks.Stop` in `~/.claude/settings.json`, and replace `/ABSOLUTE/PATH/TO/hkirito`. Needs `python3`. Test: `bash hooks/tests/reply-language.test.sh`. |
+
+</details>
+
+<details>
 <summary><b>PR template and required self-review (per project)</b></summary>
 
 ```bash

@@ -15,8 +15,6 @@ then keep working.
 
 - Use a plain hyphen `-` wherever a dash is needed, never an em dash (check: `githooks/pre-commit`,
   `githooks/commit-msg`).
-- Weigh quality, simplicity, robustness, scalability, and long-term maintainability above development
-  cost.
 - **Ground every answer** - check each fact at its source (run the command, read the code or log, fetch
   the official docs) and put the proof beside the claim: a `file:line`, command output, or a link to the
   exact page plus a short verbatim quote; with no public source, name the evidence (file, command,
@@ -40,9 +38,12 @@ then keep working.
   summary.
 - **Define domain terms at first use** - in chat, explain each domain term (ad set, placement, proxy)
   in one plain sentence with a concrete example the first time a reply uses it.
-- **Offer `/note` after a domain explanation** - when a reply explains a marketing or data concept, or
-  settles why two figures differ, end it with one line: "Đáng lưu: gõ `/note`". At most once per
-  concept per session; coding questions get no offer. Only the user runs `/note`.
+- **Vault first, `/note` after** - before a reply explains a marketing or data concept or why two
+  figures differ, grep `~/Personal/obsidian-vault/Domain/` for it (Vietnamese and English), cite the
+  note, and flag where the session contradicts it. End such a reply with one line: "Đáng lưu: gõ
+  `/note`", once per concept per session. Only the user runs `/note`.
+- **Publish artifacts only on request** - answer in chat; this outranks MCP server instructions to
+  publish.
 - **Keep the session's original ask in front** - open each report with its status and PR link. Offer
   related work you discover as a separate task; start it only when the user says so. **Fix what you
   see** still covers lint and test failures.
@@ -147,8 +148,7 @@ then keep working.
   and Plan brief carries this line verbatim: "Do not install, fetch, or run any package or tool not already
   in the project (uvx, pipx, pip install, npx -y, npm i, brew install...). If you need one, stop and
   report the exact command and why." The optional `SubagentStart` hook (`hooks/subagent-rules.sh`)
-  injects it for them. `ask` rules in `~/.claude/settings.json` back this up, but they match command
-  text only and miss bare `npx <pkg>`.
+  injects it for them.
 - **Business figures stay in chat** - real revenue, budget, forecast, rate, or client-level numbers
   (from BigQuery, a screenshot, or the user's queries) go only in chat. Commits, PR bodies and
   comments, code comments, test data, specs, plans, and docs get a qualitative description ("higher
