@@ -65,7 +65,9 @@ then keep working.
   check cannot run, say which one and why. Run the tests covering the change once it is complete, and
   the full suite once at the end. A green result holds until the code changes: do not re-run it,
   benchmark, or compare old and new unless asked. TDD's red-green runs, a bug that is hard to
-  reproduce, and a risky change (migration, auth, data deletion) get as many checks as they need.
+  reproduce, and a risky change (migration, auth, data deletion) get as many checks as they need. A
+  check that a skill step names (re-running an implementer's tests, the pre-review checks, a
+  performance baseline) still runs.
 - **Model routing** - specs and plans: Opus 5.6; implementation and the `pr` route (handoff, review
   loop, relay, fixes): Sonnet 5.6 in the main session; both medium effort. The prompt cache is per
   model, so switch only at a cleared boundary: write the handoff, stop, and ask the user to `/clear`,

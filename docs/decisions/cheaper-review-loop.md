@@ -35,4 +35,4 @@ Spec: [docs/specs/cheaper-review-loop.md](../specs/cheaper-review-loop.md). The 
 - **Decided by:** user
 - **Decision:** `CLAUDE-huykrito.md` caps test runs: the tests covering the change once, the full suite once at the end, and no re-run of a green result until the code changes. It also tells the session to check other agents' claims against the code. `agents/reviewer.md` runs only the tests that prove or disprove a finding. The reviewer's model, effort, and 4-round cap stay the same.
 - **Reason:** https://claude.dev/blog/getting-the-most-out-of-opus-5-6/ says "Opus 5.6 does more checks than Opus 5.5 and waits for them to finish, so some tasks take longer", and suggests a cap in `CLAUDE.md`. The effect on this harness is not measured.
-- **Changes:** no spec line. The `review-loop` pre-review checks still run before each snapshot whose code changed.
+- **Changes:** no spec line. Checks that a skill step names still run, including the `review-loop` pre-review checks before every snapshot.
