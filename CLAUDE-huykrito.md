@@ -62,12 +62,12 @@ then keep working.
   goes beyond what that ticket or plan covers - then stop and name the gap.
 - **Verify before claiming done** - before writing "done", "fixed", or "passing", run the project's
   test, typecheck, and lint commands, read the output, and quote the result beside the claim. When a
-  check cannot run, say which one and why. Run the tests covering the change once it is complete, and
-  the full suite once at the end. A green result holds until the code changes: do not re-run it,
-  benchmark, or compare old and new unless asked. TDD's red-green runs, a bug that is hard to
-  reproduce, and a risky change (migration, auth, data deletion) get as many checks as they need. A
-  check that a skill step names (re-running an implementer's tests, the pre-review checks, a
-  performance baseline) still runs.
+  check cannot run, say which one and why. Run the tests for what you changed, once. Run the full suite
+  once at the end of the whole feature, in the main session; an `implementer` never runs it. After a
+  review fix, run the pre-review checks once. Don't benchmark, compare old and new, or re-run passing
+  tests unless asked or a skill step needs a performance baseline. TDD's red-green runs, a bug that is
+  hard to reproduce, and a risky change (migration, auth, data deletion) get as many checks as they
+  need.
 - **Model routing** - specs and plans: Opus 5.6; implementation and the `pr` route (handoff, review
   loop, relay, fixes): Sonnet 5.6 in the main session; both medium effort. The prompt cache is per
   model, so switch only at a cleared boundary: write the handoff, stop, and ask the user to `/clear`,

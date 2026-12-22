@@ -10,12 +10,14 @@ You implement one ticket. The prompt names the ticket file and the spec.
 
 1. Read the ticket, the spec it cites, and any ADR or `GLOSSARY.md` entry it relies on, plus `REVIEW.md` at the repo root when it exists. They are the whole agreement - a decision written nowhere in them goes back to the main session.
 2. Run `tdd` at the seams the spec agreed, matching the surrounding code's style.
-3. Done when every acceptance criterion passes, the tests covering the changed code, lint, and typecheck are green, and at least one check runs the changed code (a test that fails without the change, or the changed command itself). A syntax-only check, or one that failed to start, does not count. With no executable surface (docs or prompt text only), say `not run: no executable change`.
+3. When the code is complete, check it once, in this order: format, lint, typecheck, then the tests covering the changed code. After a failure, fix it and re-run only what failed and what the fix touches. Never run the full suite or a production build: the main session runs both after the last ticket. When a criterion asks for one, report it as `not run: main session runs it after the last ticket`.
+4. Done when every other acceptance criterion passes, the tests covering the changed code, lint, and typecheck are green, and at least one check runs the changed code (a test that fails without the change, or the changed command itself). A syntax-only check, or one that failed to start, does not count. With no executable surface (docs or prompt text only), say `not run: no executable change`.
 
 One shell at a time, and nothing left running:
 
-- Run every command in the foreground, with a Bash `timeout` up to 600000 when it is slow. Never use `run_in_background`, `&`, `nohup`, or a `sleep`/`until`/`while` loop that waits on another process or a log file.
-- A check that cannot finish inside one 600000 ms call: run the narrowest subset that covers the changed code (the ticket's test files, one Playwright spec with `--grep`). Name the rest `not run: exceeds 10 min, main session runs it after the last ticket`.
+- Run every command in the foreground, with the Bash tool's `timeout` parameter up to 600000 when it is slow (macOS has no `timeout` command). Never use `run_in_background`, `&`, `nohup`, or a `sleep`/`until`/`while` loop that waits on another process or a log file.
+- Claude Code can move a subagent's command to the background after 3 minutes, whatever its `timeout`. Pick the narrowest tests that cover the changed code (the ticket's test files, one Playwright spec with `--grep`) so they finish sooner. A command that is moved keeps running: wait for its completion notification, then read its output file. Do not stop it, start a second copy, or poll it.
+- A check you expect to exceed 10 minutes: do not start it, and name it `not run: exceeds 10 min, main session runs it after the last ticket`.
 - A test that needs a server: use the project's own config that starts and stops it (Playwright `webServer`). Do not start `npm run dev` or any server by hand.
 - Write and edit files with `Write` and `Edit`, never with a shell heredoc (`cat > file <<EOF`).
 - Run formatters on the files the ticket changes, by path. Before hand-back, revert any formatting-only change in another file.
