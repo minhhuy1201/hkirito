@@ -62,7 +62,10 @@ then keep working.
   goes beyond what that ticket or plan covers - then stop and name the gap.
 - **Verify before claiming done** - before writing "done", "fixed", or "passing", run the project's
   test, typecheck, and lint commands, read the output, and quote the result beside the claim. When a
-  check cannot run, say which one and why.
+  check cannot run, say which one and why. Run the tests covering the change once it is complete, and
+  the full suite once at the end. A green result holds until the code changes: do not re-run it,
+  benchmark, or compare old and new unless asked. TDD's red-green runs, a bug that is hard to
+  reproduce, and a risky change (migration, auth, data deletion) get as many checks as they need.
 - **Model routing** - specs and plans: Opus 5.6; implementation and the `pr` route (handoff, review
   loop, relay, fixes): Sonnet 5.6 in the main session; both medium effort. The prompt cache is per
   model, so switch only at a cleared boundary: write the handoff, stop, and ask the user to `/clear`,
@@ -98,6 +101,9 @@ then keep working.
 - **Relay Needs human review** - after every review (`reviewer` or any review skill), post its **Needs
   human review** list in Vietnamese, chat only, as its own block after the findings. When a skill gives
   none, build it from the zones in `~/.claude/agents/reviewer.md`.
+- **Judge other agents' output yourself** - check a subagent's or reviewer's claim against the code
+  before acting on it; an objection the code disproves does not stop the work. Guardrails and the
+  `pr-review` gate still hold.
 - **Subagents earn their cost** - beyond review, delegate work whose raw output would exceed ~25K
   tokens (codebase sweeps, log scans, full test runs) to Sonnet 5.6, medium effort; handle the rest
   inline. A skill whose frontmatter sets
