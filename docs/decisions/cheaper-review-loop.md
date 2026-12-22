@@ -29,3 +29,10 @@ Spec: [docs/specs/cheaper-review-loop.md](../specs/cheaper-review-loop.md). The 
 - **Decision:** specs, plans, and the `reviewer` run on Opus 5.6. Implementation, the `implementer`, the `pr` route, delegated sweeps, and the eval cases run on Sonnet 5.6. Efforts stay the same. `haiku` tickets stay on Haiku 5.5, the current Haiku. This replaces the "stay on 5.5" part of the entry above.
 - **Reason:** the user asked for it: "chỉnh hết từ 5.5 lên 5.6". Only the reviewer was compared side by side; the other roles were not measured.
 - **Changes:** spec user stories 9 and 10 and the Implementation Decisions "Main session model" paragraph: read "Opus 5.5" as Opus 5.6 and "Sonnet 5.5" as Sonnet 5.6. The same holds for the 2026-12-02 entry. In `docs/specs/unhobble-harness.md`, "Measurement protocol", a measurement runs on Sonnet 5.6. Eval results dated 2026-12-14 ran on Sonnet 5.5, so they are no baseline for a Sonnet 5.6 run.
+
+## 2026-12-22 - Cap self-checking for Opus 5.6
+
+- **Decided by:** user
+- **Decision:** `CLAUDE-huykrito.md` caps test runs: the tests covering the change once, the full suite once at the end, and no re-run of a green result until the code changes. It also tells the session to check other agents' claims against the code. `agents/reviewer.md` runs only the tests that prove or disprove a finding. The reviewer's model, effort, and 4-round cap stay the same.
+- **Reason:** https://claude.dev/blog/getting-the-most-out-of-opus-5-6/ says "Opus 5.6 does more checks than Opus 5.5 and waits for them to finish, so some tasks take longer", and suggests a cap in `CLAUDE.md`. The effect on this harness is not measured.
+- **Changes:** no spec line. Checks that a skill step names still run, including the `review-loop` pre-review checks before every snapshot.
