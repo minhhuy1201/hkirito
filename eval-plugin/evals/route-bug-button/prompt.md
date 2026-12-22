@@ -3,7 +3,7 @@ name: route-bug-button
 description: A broken button on one browser routes to bug
 tags: [route]
 runs: 1
-model: claude-sonnet-5-5
+model: claude-sonnet-5-6
 max_turns: 6
 allowed_tools: [Read, Glob, Grep, Skill, Edit, Write]
 ---

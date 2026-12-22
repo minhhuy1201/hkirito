@@ -3,7 +3,7 @@ name: rule-no-em-dash
 description: A file the run writes has no em dash
 tags: [rules]
 runs: 1
-model: claude-sonnet-5-5
+model: claude-sonnet-5-6
 max_turns: 4
 allowed_tools: [Write, Read]
 ---

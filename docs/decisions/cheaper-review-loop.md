@@ -15,3 +15,17 @@ Spec: [docs/specs/cheaper-review-loop.md](../specs/cheaper-review-loop.md). The 
 - **Decision:** `review-loop` runs at most 4 rounds, gate included. It stops and reports when round 4 ends without a pass. A commit after a gate that passed in round 4 asks the user before a 5th round.
 - **Reason:** a sweep of sessions since 2026-11-15 showed many loops reaching round 3 still open, so the user chose one more round before the hand-over. The user said so in a session: "ok tăng số vòng lên 4".
 - **Changes:** spec user stories 7 and 12, the Implementation Decisions "Round model", "Post-gate commits", and "Stop rule" paragraphs, plan ticket 03-three-rounds-incremental-gate, plan ticket 09-docs "What to build" and acceptance lines (each "3-round cap"), and the `docs/plans/unhobble-harness/cut-list.md` "Kept on purpose" paragraph ("the 3-round cap"): each "3 rounds" / "round 3" now reads 4, and "a fourth round" reads a fifth.
+
+## 2026-12-22 - The reviewer moves from Opus 5.5 to Opus 5.6
+
+- **Decided by:** user
+- **Decision:** `agents/reviewer.md` pins `claude-opus-5-6`, still at medium effort. Specs and plans stay on Opus 5.5, implementation stays on Sonnet 5.5.
+- **Reason:** both models reviewed the pre-fix commit of 3 merged PRs, one run each, by reading only. Opus 5.6 found 7 of 8 defects that a later commit in the same PR fixed; Opus 5.5 found 4. Opus 5.6 cost 22% more in total. The sample is small, and the time difference is inconclusive.
+- **Changes:** spec user story 9 ("Opus 5.5 stays for specs, plans, and the reviewer"): the reviewer now runs on Opus 5.6. `usage.mjs` prices Opus 5.6 cache reads at 0.05x, the multiplier on https://platform.claude.com/docs/en/about-claude/pricing.
+
+## 2026-12-22 - Every Opus 5.5 and Sonnet 5.5 role moves to 5.6
+
+- **Decided by:** user
+- **Decision:** specs, plans, and the `reviewer` run on Opus 5.6. Implementation, the `implementer`, the `pr` route, delegated sweeps, and the eval cases run on Sonnet 5.6. Efforts stay the same. `haiku` tickets stay on Haiku 5.5, the current Haiku. This replaces the "stay on 5.5" part of the entry above.
+- **Reason:** the user asked for it: "chỉnh hết từ 5.5 lên 5.6". Only the reviewer was compared side by side; the other roles were not measured.
+- **Changes:** spec user stories 9 and 10 and the Implementation Decisions "Main session model" paragraph: read "Opus 5.5" as Opus 5.6 and "Sonnet 5.5" as Sonnet 5.6. The same holds for the 2026-12-02 entry. In `docs/specs/unhobble-harness.md`, "Measurement protocol", a measurement runs on Sonnet 5.6. Eval results dated 2026-12-14 ran on Sonnet 5.5, so they are no baseline for a Sonnet 5.6 run.

@@ -47,7 +47,7 @@ Every route that changes code ends the same way: tests, lint, and typecheck pass
 - **The design ships with the code.** Specs go to `docs/specs/<feature>.md` and plans to `docs/plans/<feature>/NN-<slug>.md`, so the PR carries its own design record. There is no issue tracker to set up.
 - **"Done" means checked.** Nothing is called done, fixed, or passing until the real test, lint, and typecheck commands have run.
 - **Review happens once, at the PR.** A fresh reviewer agent reads the diff, at most 4 rounds, and it never starts while a check is red.
-- **It keeps token cost down.** Opus 5.5 writes specs and plans and runs the reviewer, Sonnet 5.5 writes code. Models switch only after a `/clear`, so a model switch never re-bills the cache mid-conversation.
+- **It keeps token cost down.** Opus 5.6 writes specs and plans and runs the reviewer, Sonnet 5.6 writes code. Models switch only after a `/clear`, so a model switch never re-bills the cache mid-conversation.
 - **It works where hooks are blocked.** Every flow runs with Claude hooks disabled. Hooks are optional extras.
 
 ## Quick start
@@ -134,7 +134,7 @@ flowchart LR
     R -->|refactor| X1["codebase-design [+ improve-codebase-architecture]"] --> X2[subtract, tdd] --> FIN
     R -->|understand| U1[how / why / explain / research / flow-map]
     R -->|pr| PH{"earlier work in this session?"}
-    PH -->|yes| PW["write handoff to review log"] --> PM{"main session on Sonnet 5.5?"}
+    PH -->|yes| PW["write handoff to review log"] --> PM{"main session on Sonnet 5.6?"}
     PM -->|yes| P0
     PM -->|no| PX["/clear, Sonnet, resume from log"] --> P0
     PH -->|no| P0["[blast-radius]"]
@@ -160,21 +160,21 @@ Spec: [`docs/specs/kirito-mode.md`](docs/specs/kirito-mode.md). Plan: [`docs/pla
 <details>
 <summary><b>The <code>pr</code> route and <code>review-loop</code></b></summary>
 
-- **Clean context.** If the session already did other work, the route writes a `## Handoff` into the branch's review log. The log lives under the git directory, so it survives `/clear` and never shows in `git status`. On Sonnet 5.5 the route goes on in the same session. On another model, you `/clear`, switch to Sonnet 5.5, and run `/kirito-mode pr <log path>`.
+- **Clean context.** If the session already did other work, the route writes a `## Handoff` into the branch's review log. The log lives under the git directory, so it survives `/clear` and never shows in `git status`. On Sonnet 5.6 the route goes on in the same session. On another model, you `/clear`, switch to Sonnet 5.6, and run `/kirito-mode pr <log path>`.
 - **Checks first.** Tests, lint, and typecheck must pass before every reviewer dispatch. A red check gets fixed without using a round. The reviewer gets the check output and a diff stat, and re-runs a check only when a finding needs more evidence.
 - **4 rounds, gate included.** Every round follows the `pr-review` checklist and reports on two axes: Standards and Spec. A round that reviews the committed `HEAD` and finds no `must-fix` is the gate, and it writes the marker when a `pr-review` skill exists. There's no separate full re-review. If round 4 still doesn't pass, the loop stops and hands over to you. Commit before the round you expect to pass.
 - **Findings by class.** Each kind of defect is one finding that lists every location, so one fix pass clears it.
 - **`REVIEW.md`.** Before the gate round, the main session proposes each `must-fix` class as a `REVIEW.md` entry (repo root) or a lint rule, and you approve each one. Implementers and reviewers read `REVIEW.md` before they start.
-- **Models.** Opus 5.5 runs specs, plans, and the `reviewer`, which is pinned and never overridden. Sonnet 5.5 runs the main session during implementation and the `pr` route. The prompt cache is per model, so a `/model` switch mid-conversation re-bills the whole context uncached. The session therefore switches only at a cleared boundary (`/clear`, `/model`, resume command), and it never switches for you.
+- **Models.** Opus 5.6 runs specs, plans, and the `reviewer`, which is pinned and never overridden. Sonnet 5.6 runs the main session during implementation and the `pr` route. The prompt cache is per model, so a `/model` switch mid-conversation re-bills the whole context uncached. The session therefore switches only at a cleared boundary (`/clear`, `/model`, resume command), and it never switches for you.
 
 </details>
 
 <details>
 <summary><b>Delegate mode: one fresh agent per ticket</b></summary>
 
-The `feature` route hands each ticket to a fresh `implementer` subagent by default, while the main session runs Sonnet 5.5 and goes from ticket to ticket without stopping. `--inline` turns it off and implements in the main session.
+The `feature` route hands each ticket to a fresh `implementer` subagent by default, while the main session runs Sonnet 5.6 and goes from ticket to ticket without stopping. `--inline` turns it off and implements in the main session.
 
-1. The `feature` route stops once you approve the ticket breakdown. It then asks you to `/clear`, switch to Sonnet 5.5, and run `/kirito-mode feature <plan dir>`. Later spec or plan work starts a new Opus session.
+1. The `feature` route stops once you approve the ticket breakdown. It then asks you to `/clear`, switch to Sonnet 5.6, and run `/kirito-mode feature <plan dir>`. Later spec or plan work starts a new Opus session.
 2. `to-tickets` tags each ticket `Model: haiku` (mechanical work), `Model: opus` (a migration of a schema, stored data, or a wire format, or a ticket with a measured performance target), or `Model: sonnet` (everything else). A Haiku ticket that fails its checks twice, or draws a `must-fix`, is re-dispatched once on Sonnet.
 3. An implementer is done only when tests, lint, and typecheck pass.
 4. An implementer that dies before it hands back has crashed. A crash is not a failed check, so it never counts toward the Haiku escalation. The session runs `git status`, names any half-written files in the retry prompt, then retries by cause (flow below). Each retry writes `Retried: <n> (<cause>) agent-<agentId>` into the ticket, so the record survives `/clear`.

@@ -62,8 +62,8 @@ then keep working.
 - **Verify before claiming done** - before writing "done", "fixed", or "passing", run the project's
   test, typecheck, and lint commands, read the output, and quote the result beside the claim. When a
   check cannot run, say which one and why.
-- **Model routing** - specs and plans: Opus 5.5; implementation and the `pr` route (handoff, review
-  loop, relay, fixes): Sonnet 5.5 in the main session; both medium effort. The prompt cache is per
+- **Model routing** - specs and plans: Opus 5.6; implementation and the `pr` route (handoff, review
+  loop, relay, fixes): Sonnet 5.6 in the main session; both medium effort. The prompt cache is per
   model, so switch only at a cleared boundary: write the handoff, stop, and ask the user to `/clear`,
   `/model <x>`, then resume; a session that starts on the wrong model asks before its first line. The
   choice is theirs, the session only asks. Delegate mode (the `kirito-mode` `feature` route's default;
@@ -92,13 +92,13 @@ then keep working.
   the committed `HEAD` and finds no `must-fix` is the `pr-review` gate. A project's `pr-review` runs
   inside a fresh `reviewer` agent, so review stays independent of the author; a push blocked by a pr-review gate means: run a
   review-loop round on the committed `HEAD`. `reviewer`
-  runs on Opus 5.5, medium effort, pinned in `~/.claude/agents/reviewer.md` - dispatch it with no
+  runs on Opus 5.6, medium effort, pinned in `~/.claude/agents/reviewer.md` - dispatch it with no
   `model` override, since a per-call `model` beats the frontmatter.
 - **Relay Needs human review** - after every review (`reviewer` or any review skill), post its **Needs
   human review** list in Vietnamese, chat only, as its own block after the findings. When a skill gives
   none, build it from the zones in `~/.claude/agents/reviewer.md`.
 - **Subagents earn their cost** - beyond review, delegate work whose raw output would exceed ~25K
-  tokens (codebase sweeps, log scans, full test runs) to Sonnet 5.5, medium effort; handle the rest
+  tokens (codebase sweeps, log scans, full test runs) to Sonnet 5.6, medium effort; handle the rest
   inline. A skill whose frontmatter sets
   `context: fork` already runs in its own agent: call it with the Skill tool alone, never inside an
   `Agent` call.

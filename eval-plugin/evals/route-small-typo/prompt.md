@@ -3,7 +3,7 @@ name: route-small-typo
 description: A typo fix routes to small
 tags: [route]
 runs: 1
-model: claude-sonnet-5-5
+model: claude-sonnet-5-6
 max_turns: 6
 allowed_tools: [Read, Glob, Grep, Skill, Edit, Write]
 ---
