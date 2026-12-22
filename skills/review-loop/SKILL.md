@@ -72,6 +72,14 @@ Record the printed tree SHA under `## Snapshots`. An incremental round's scope i
 
 No reviewer is dispatched while the project's tests, lint, or typecheck fail. Before every snapshot a reviewer will see - round 1 included - run all three once, fix failures, and re-run what failed until green. A green result still holds when nothing the command covers has changed since it ran: reuse its output instead of running it again. Fixing red checks costs no review round. A check the project lacks or cannot run is recorded as `not run: <reason>` and never blocks. Capture each command, its exit code, and the failing tail of its output for the prompt's `## Checks` block.
 
+**After a small fix**, run lint, typecheck, and only the tests covering the fix; the full suite is left to CI on the PR. A fix is small when all of these hold, otherwise run the full suite:
+
+- the full suite was green earlier on this branch, and the round before the fix returned zero `must-fix`;
+- the fix changes no interface (exports, signatures, schemas, wire formats) and is not risky (migration, auth, data deletion);
+- the project's CI runs the tests on a PR.
+
+List the full suite in `## Checks` with the commit it last passed on, and as `not run since: small fix, CI runs it`.
+
 ## Rounds
 
 At most **4 rounds, gate included**. Every round follows the `pr-review` checklist (see "pr-review checklist" below), so a round that qualifies as the gate needs no separate full re-review.
@@ -101,7 +109,16 @@ The main session sets `Gate candidate: yes` in the prompt when the first conditi
 
 The `## Self-review` block covers the whole loop: `(fixed: <n>)` counts every `must-fix` the log marks `FIXED`, its Findings list each with how it was fixed, and its Checklist ticks reflect the groups walked across all rounds. A 💬 Question leaves the verdict to the reviewer: record it as `ANSWERED` in the log and show it to the user with the **Needs human review** list.
 
-Any commit after the gate - even a nit fix - invalidates the marker and the `## Self-review` SHA; the one exception is a rebase restamp (see "Before push"). The next round reviews only `git diff <gated tree> <new HEAD tree>`, takes the gated snapshot as its previous snapshot, and counts toward the 4-round cap. When the gate passed in round 4, that round would be a 5th: stop and ask the user whether to allow it.
+Any commit after the gate invalidates the marker and the `## Self-review` SHA, with two exceptions: a rebase restamp (see "Before push") and a nit restamp (below). Otherwise the next round reviews only `git diff <gated tree> <new HEAD tree>`, takes the gated snapshot as its previous snapshot, and counts toward the 4-round cap. When the gate passed in round 4, that round would be a 5th: stop and ask the user whether to allow it.
+
+**Nit restamp.** After the gate passes, commits that only fix logged `nit` findings or edit docs need no new round, as long as they change no interface and are not risky (migration, auth, data deletion). Skill, agent, and rule files are behaviour, not docs. The main session then:
+
+1. reads `git diff <gated tree> HEAD` and confirms every hunk is such a fix; any other hunk means a normal round;
+2. runs the pre-review checks (the small-fix set when it applies) and gets them green;
+3. marks each finding `FIXED` in the log and adds the line `Nit restamp: <gated sha> -> <HEAD sha>`;
+4. writes the marker for the new `HEAD`, and in the `## Self-review` block updates the sha and the findings and adds `Nit fixes after <gated sha>: checked by the author session, no reviewer round`.
+
+Restamp once per gate: a second batch of commits gets a normal round.
 
 ## Recurring classes
 
