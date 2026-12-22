@@ -95,6 +95,6 @@ Anything else is `sonnet`. The reason is one line saying which condition decided
 
 </ticket-template>
 
-Acceptance criteria name behaviour and the tests that prove it. Leave out "the full suite passes", "lint passes", and "the build passes": the implementer already runs lint, typecheck, and the covering tests, and the main session runs the full suite and any build once after the last ticket. When the feature needs a production build check, say so in the last ticket's "What to build".
+Acceptance criteria name behaviour and the tests that prove it. Leave out "the full suite passes", "lint passes", and "the build passes": whoever implements the ticket already runs lint, typecheck, and the covering tests, and the main session runs the full suite and any build once after the last ticket. When the feature needs a production build check, say so in the last ticket's "What to build".
 
 Avoid specific file paths or code snippets: they go stale fast. Exception: if a prototype produced a snippet that encodes a decision more precisely than prose can (state machine, reducer, schema, type shape), inline it and note briefly that it came from a prototype. Trim to the decision-rich parts, not a working demo, just the important bits.

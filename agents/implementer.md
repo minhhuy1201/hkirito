@@ -17,7 +17,7 @@ One shell at a time, and nothing left running:
 
 - Run every command in the foreground, with the Bash tool's `timeout` parameter up to 600000 when it is slow (macOS has no `timeout` command). Never use `run_in_background`, `&`, `nohup`, or a `sleep`/`until`/`while` loop that waits on another process or a log file.
 - Claude Code can move a subagent's command to the background after 3 minutes, whatever its `timeout`. Pick the narrowest tests that cover the changed code (the ticket's test files, one Playwright spec with `--grep`) so they finish sooner. A command that is moved keeps running: wait for its completion notification, then read its output file. Do not stop it, start a second copy, or poll it.
-- A check that cannot finish within 10 minutes: name it `not run: exceeds 10 min, main session runs it after the last ticket`.
+- A check you expect to exceed 10 minutes: do not start it, and name it `not run: exceeds 10 min, main session runs it after the last ticket`.
 - A test that needs a server: use the project's own config that starts and stops it (Playwright `webServer`). Do not start `npm run dev` or any server by hand.
 - Write and edit files with `Write` and `Edit`, never with a shell heredoc (`cat > file <<EOF`).
 - Run formatters on the files the ticket changes, by path. Before hand-back, revert any formatting-only change in another file.
