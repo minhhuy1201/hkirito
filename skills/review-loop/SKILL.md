@@ -113,12 +113,12 @@ Any commit after the gate invalidates the marker and the `## Self-review` SHA, w
 
 **Nit restamp.** After the gate passes, commits that only fix logged `nit` findings or edit docs need no new round, as long as they change no interface and are not risky (migration, auth, data deletion). Skill, agent, and rule files are behaviour, not docs. The main session then:
 
-1. reads `git diff <gated tree> HEAD` and confirms every hunk is such a fix; any other hunk means a normal round;
+1. with a clean working tree, reads `git diff <gated tree> HEAD` and confirms every hunk is such a fix; any other hunk means a normal round;
 2. runs the pre-review checks (the small-fix set when it applies) and gets them green;
 3. marks each finding `FIXED` in the log and adds the line `Nit restamp: <gated sha> -> <HEAD sha>`;
 4. writes the marker for the new `HEAD`, and in the `## Self-review` block updates the sha and the findings and adds `Nit fixes after <gated sha>: checked by the author session, no reviewer round`.
 
-Restamp once per gate: a second batch of commits gets a normal round.
+Restamp once per gate: a second batch of commits gets a normal round. A nit restamp also clears a push that the pr-review gate blocked for those commits.
 
 ## Recurring classes
 
@@ -143,7 +143,7 @@ Before push and `gh pr create` (both asked first, per `CLAUDE.md`), show the use
 
 Run `git commit` and `git push` as separate Bash calls: a project push gate compares its marker with `HEAD` before the whole command runs, so a chained commit slips past it.
 
-When the PR is already open, every push moves the PR head. After the gate passes on the new `HEAD` and before the push, replace the `<!-- pr-review: sha=... -->` block in the PR body with the new `## Self-review` block (`gh pr edit <n> --body-file <file>`, keeping the rest of the body). After the push, confirm with `gh pr view <n> --json body,headRefOid` that the body's sha is a prefix of `headRefOid`.
+When the PR is already open, every push moves the PR head. After the gate passes on the new `HEAD`, or after a nit restamp, and before the push, replace the `<!-- pr-review: sha=... -->` block in the PR body with the new `## Self-review` block (`gh pr edit <n> --body-file <file>`, keeping the rest of the body). After the push, confirm with `gh pr view <n> --json body,headRefOid` that the body's sha is a prefix of `headRefOid`.
 
 **Restamp after a rebase.** When the user rebases or force-pushes a reviewed branch and asks to update the sha, run `bash <this skill's directory>/scripts/restamp.sh origin/<base> [<pr-number>]` straight away, with no question first: the user's request is the approval. It runs `git range-diff origin/<base> <reviewed-sha> HEAD` (reviewed sha from the marker, else the PR body). When every line is `=`, the reviewed patches are unchanged: it writes the marker and the PR body's `## Self-review` sha for the new `HEAD`, exits 0, and you cite its range-diff in the reply. Exit 1 writes nothing and lists the patches that differ: any `!` line (changed patch) or `>` line (commit never reviewed) gets an incremental round over those commits only, and any `<` line (reviewed commit dropped) goes to the user. Exit 2 is a setup problem (no reviewed sha, base not fetched, gh view/edit failed, PR body without the sha line) and writes nothing: report its message, and run a review round when no reviewed sha exists. When the permission classifier blocks the script, hand the user the same command, with absolute paths, as one `! <command>` line.
 
