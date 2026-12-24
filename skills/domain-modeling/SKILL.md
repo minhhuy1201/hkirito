@@ -2,7 +2,7 @@
 name: domain-modeling
 description: Build and sharpen a project's domain model. Use when discussing codebase terminology, writing or editing a GLOSSARY.md, or recording or editing an ADR.
 ---
-<!-- vendored from mattpocock/skills@49dd158 (MIT), see THIRD_PARTY.md -->
+<!-- vendored from mattpocock/skills@688f28b (MIT), see THIRD_PARTY.md -->
 
 # Domain Modeling
 
@@ -49,6 +49,10 @@ When the user uses a term that conflicts with the existing language in `GLOSSARY
 ### Sharpen fuzzy language
 
 When the user uses vague or overloaded terms, propose a precise canonical term. "You're saying 'account': do you mean the Customer or the User? Those are different things."
+
+### Qualify generic nouns
+
+When a generic noun (action, event, status, type) would mean two things in one context, **qualify** it with the concept that owns it: **Message Action**, not **Action**. Across contexts, leave it bare: the context already **qualifies** it.
 
 ### Discuss concrete scenarios
 

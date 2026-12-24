@@ -3,7 +3,7 @@ name: wayfinder
 description: Plan a huge chunk of work (more than one agent session can hold) as a map of decision tickets in repo files, and resolve them one at a time until the way to the destination is clear.
 disable-model-invocation: true
 ---
-<!-- vendored from mattpocock/skills@3e16bfa (MIT), adapted: the map and tickets are Markdown files under docs/plans, no issue tracker, see THIRD_PARTY.md -->
+<!-- vendored from mattpocock/skills@688f28b (MIT), adapted: the map and tickets are Markdown files under docs/plans, no issue tracker, see THIRD_PARTY.md -->
 
 A loose idea has arrived, too big for one agent session, and wrapped in fog: the way from here to the **destination** is not visible yet. Wayfinding is about finding that way, not charging at the destination. This skill charts the way as a **map** in repo files, then works its **decision tickets** (questions whose resolution is a decision, not slices of a build to execute) one at a time until the route is clear.
 
@@ -86,7 +86,7 @@ The answer is not part of the original question; it is recorded on resolution as
 
 Every ticket is either **HITL** (human in the loop, worked _with_ a human who speaks for themselves) or **AFK**, driven by the agent alone. A HITL ticket only resolves through that live exchange; the agent never stands in for the human's side of it (a grilling agent that answers its own questions has broken this).
 
-- **Research** (AFK): Reading documentation, third-party APIs, or local resources to surface a fact a decision waits on. Resolved by calling the Skill tool with "research". Use when knowledge outside the current working directory is required.
+- **Research** (AFK): Reading documentation, third-party APIs, or local resources to surface a fact a decision waits on. Resolved by calling the Skill tool with "research". It always blocks a grilling ticket where the findings are discussed. Use when knowledge outside the current working directory is required.
 - **Prototype** (HITL): Call the Skill tool with "prototype". Link the prototype from the ticket. Use when "how should it look" or "how should it behave" is the key question.
 - **Grilling** (HITL): Conversation. The default case. Always call the Skill tool twice, for "grilling" and "domain-modeling".
 - **Task** (HITL or AFK): Manual work that must happen before a _decision_ can be made: nothing to decide, prototype, or research, but the discussion is blocked until it is done. Signing up for a service so its API can be judged, provisioning access, moving data so its shape can be seen. This is the one type that _does_ rather than decides, and it earns its place by unblocking a decision, not by delivering the destination. The agent drives it alone where it can (AFK); otherwise it hands the human a precise checklist (HITL). Resolved when the work is done; the answer records what was done and any resulting facts (credentials location, new URLs, row counts) later tickets depend on.
@@ -132,7 +132,7 @@ User invokes with a loose idea.
 User invokes with a map (`MAP.md` path or effort name). A ticket is **optional**: without one, you pick the next decision, not the user.
 
 1. Load the **map**: the low-res view, not every ticket body.
-2. Choose the ticket. If the user named one, use it. Otherwise take the first `open` frontier ticket in number order. **Claim it**: set `Status: claimed` before any work.
+2. Choose the ticket. If the user named one, use it. Otherwise take the first `open` frontier ticket in number order; if none remain, ask the user how to turn **Not yet specified** into tickets: the map is not done until it is empty. **Claim it**: set `Status: claimed` before any work.
 3. Resolve it as the type its `Type` line names (see [Ticket Types](#ticket-types)). Read the line, not just the body: the body never states the type. **Zoom as needed**: open the full body of any related or closed ticket on demand; call the Skill tool for whichever skills the `## Notes` block names. If in doubt, call the Skill tool twice, for "grilling" and "domain-modeling".
 4. Record the resolution: write the answer under `## Answer` in the ticket, set `Status: closed`, and add one line to the map's **Decisions so far**.
 5. Add newly-surfaced tickets; graduate any fog the answer has made specifiable, clearing each graduated patch from **Not yet specified** so it lives only as its new ticket. If the answer reveals that a ticket (this one or another) sits beyond the destination, **rule it out of scope** rather than resolving it on the route. If the decision invalidates other parts of the map, update or delete those tickets.
