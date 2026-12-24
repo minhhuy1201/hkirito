@@ -12,6 +12,7 @@ const skillRoot = path.resolve(path.dirname(cliPath), '..');
 function loadCommandModules() {
   return Promise.all([
     import('./cli/runtime.mjs'),
+    import('./cli/dispatch.mjs'),
     import('./cli/compare-command.mjs'),
     import('./cli/delivery-command.mjs'),
     import('./cli/artifact-commands.mjs'),
@@ -153,129 +154,27 @@ async function commandDoctor() {
 for (const name of Object.keys(process.env)) {
   if (name.toUpperCase() === 'ARCHIFY_LAYOUT_REPORT_PATH') delete process.env[name];
 }
+const env = { ...process.env };
 
 const [command, ...args] = process.argv.slice(2);
 if (command === 'doctor' && args.length === 0) {
   await commandDoctor();
 } else {
-  await dispatchCommand(command, args);
-}
-
-async function dispatchCommand(command, args) {
-  let modules;
+  let runCli;
   try {
-    modules = await loadCommandModules();
+    ({ runCli } = await import('./cli/dispatch.mjs'));
   } catch (error) {
-    if (error?.code === 'ERR_MODULE_NOT_FOUND') {
-      console.error(
-        `Archify installation is incomplete: missing CLI command modules (${error.message}). `
-        + `Run "node ${cliPath} doctor" or reinstall Archify.`,
-      );
-      process.exit(1);
-    }
-    throw error;
+    if (error?.code !== 'ERR_MODULE_NOT_FOUND') throw error;
+    console.error(
+      `Archify installation is incomplete: missing CLI command modules (${error.message}). `
+      + `Run "node ${cliPath} doctor" or reinstall Archify.`,
+    );
+    process.exitCode = 1;
   }
-  const [
-    { COMMAND_USAGE, fail, rejectCliArgument, reportArtifactArgumentFailure, runNode, usage },
-    { commandCompare },
-    { commandDeliver },
-    { commandCheck, commandExportSvg, commandPatch, commandPreview, commandRender, commandValidate },
-    { commandBrowserCheck, commandVisualCheck },
-    { commandFinalize },
-    { commandBrands, commandDemo, commandExamples, commandGuide, commandMigrate },
-  ] = modules;
-
-  // Reuse the canonical help metadata rather than a separate help registry.
-  // Only the sole --help form bypasses command argument parsing and operations.
-  const soleCommandHelp = args.length === 1 && args[0] === '--help'
-    && Object.hasOwn(COMMAND_USAGE, command);
-
-  try {
-    switch (soleCommandHelp ? '--help' : command) {
-      case undefined:
-      case '-h':
-      case '--help':
-      case 'help':
-        console.log(usage());
-        break;
-      case 'render':
-        commandRender(args);
-        break;
-      case 'story':
-        await (await import('../story/cli.mjs')).commandStory(args);
-        break;
-      case 'compare':
-        await commandCompare(args);
-        break;
-      case 'deliver':
-        await commandDeliver(args);
-        break;
-      case 'patch':
-        await commandPatch(args, cliPath);
-        break;
-      case 'finalize':
-        await commandFinalize(args, cliPath);
-        break;
-      case 'preview':
-        await commandPreview(args);
-        break;
-      case 'validate':
-        await commandValidate(args);
-        break;
-      case 'export-svg':
-        await commandExportSvg(args);
-        break;
-      case 'migrate':
-        await commandMigrate(args);
-        break;
-      case 'inspect':
-        if (args[0] !== 'architecture') {
-          rejectCliArgument('inspect is currently supported for architecture diagrams only.', {
-            code: 'cli/unsupported-option',
-            subject: { command: 'inspect', type: args[0] },
-            supportedFixes: ['use an architecture diagram', args[0] === 'explainer'
-              ? 'use validate explainer <input> --json to validate an explainer document'
-              : 'use validate <type> <input.json> --layout-json for other diagram types'],
-          });
-        }
-        await commandValidate([...args, '--layout-json'], { command: 'inspect' });
-        break;
-      case 'check':
-        await commandCheck(args);
-        break;
-      case 'visual-check':
-        await commandVisualCheck(args);
-        break;
-      case 'browser-check':
-        await commandBrowserCheck(args);
-        break;
-      case 'guide':
-        await commandGuide(args);
-        break;
-      case 'brands':
-        await commandBrands(args);
-        break;
-      case 'examples':
-        commandExamples(args);
-        break;
-      case 'doctor': {
-        const unknown = args.find((arg) => arg.startsWith('--'));
-        if (unknown) fail(`Unknown doctor option "${unknown}".`);
-        fail(usage());
-        break;
-      }
-      case 'demo':
-        commandDemo(args);
-        break;
-      default:
-        fail(`Unknown command "${command}".\n\n${usage()}`);
-    }
-  } catch (error) {
-    if (!error.archifyArgument) throw error;
-    if (['validate', 'deliver', 'finalize', 'inspect', 'patch', 'export-svg', 'compare'].includes(command) && args.includes('--json')) {
-      reportArtifactArgumentFailure(command, error);
-    } else {
-      fail(error.message);
+  if (runCli) {
+    const result = await runCli([command, ...args], { env, subprocess: import.meta.main === false });
+    if (result.status !== 0 || process.exitCode == null) {
+      process.exitCode = result.status;
     }
   }
 }
