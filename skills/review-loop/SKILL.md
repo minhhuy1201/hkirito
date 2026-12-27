@@ -45,6 +45,8 @@ The `## Handoff` section is written by the main session at `pr` route step 0 whe
 
 The same step writes `## Spec` if it is still empty (the task spec and acceptance criteria from the spec and tickets, with each decision log entry applied over the lines it changes), since a resuming session cannot rebuild it. A session resuming from the log reads `## Handoff` instead of re-exploring, re-verifies the base, and takes the last snapshot as the previous snapshot of the next incremental round; with `none`, it starts at round 1.
 
+When the `reviewer` or a batch `implementer` reports that it is waiting on its own background work, follow "Waiting agent" in the `feature` route.
+
 ## Fixes in delegate mode
 
 Read `delegate mode` from the log's `## Handoff` when resuming; only `on` changes how fixes are made. Between rounds, split the `OPEN` findings that need a code fix:
