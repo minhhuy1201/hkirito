@@ -279,6 +279,17 @@ The built-in Explore, Plan, and web-fetch agents skip `CLAUDE.md`. Explore and P
 </details>
 
 <details>
+<summary><b>Stdin gate hook (optional): no command that hangs on a bare <code>cat</code></b></summary>
+
+Agents sometimes add a stray `cat > /dev/null` to a Bash command. It has no input, so it waits forever and nothing after it runs. This hook blocks the command before it starts and tells the agent to remove the `cat`. It covers subagents too. A `cat` with a file, a redirect, a heredoc, or a pipe passes, and so does one inside a group, loop, or function. It makes no model call.
+
+| Hook | Where it works | Setup |
+|---|---|---|
+| `PreToolUse`, matcher `Bash` | Machines where Claude hooks are allowed | Merge `hooks/settings-snippet-stdin-gate.json` into `hooks.PreToolUse` in `~/.claude/settings.json`, and replace `/ABSOLUTE/PATH/TO/hkirito`. Needs `python3`. Test: `bash hooks/tests/stdin-gate.test.sh`. |
+
+</details>
+
+<details>
 <summary><b>Auto retro hook (optional): learn from corrections without typing /retro</b></summary>
 
 At the end of each turn, this hook runs the retro extractor on the transcript lines written since its last check. The extractor makes no model call. When those lines carry a Signal (a correction keyword, an interrupt, or enough tool errors), the hook keeps the turn going and asks the session to dispatch one Sonnet subagent. That subagent runs the `retro` skill's Auto mode. It edits approved destinations directly, only names proposed cuts, leaves every change uncommitted, and returns a short summary. A turn with no Signal costs no tokens. The hook stores the last checked line per session under `~/.claude/digests/retro-state/`, so the same lines never fire twice.
@@ -365,7 +376,7 @@ See its [README](mods/pixel-blast/README.md) for install steps and limits.
 ```text
 skills/            kirito-mode, tidy, and the vendored and ported skills
 agents/            reviewer.md, implementer.md
-hooks/             optional commit and push gates, subagent rules hook, plus settings snippets
+hooks/             optional commit, push, and stdin gates, subagent rules hook, plus settings snippets
 mods/              Claude Code mods (pixel-blast)
 templates/         PR template and Self-review workflow to copy into a project
 githooks/          optional pre-commit hook

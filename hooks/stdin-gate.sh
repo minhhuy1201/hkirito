@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# Claude Code PreToolUse hook (matcher: Bash). Blocks a top-level `cat` with no file, redirect, or pipe:
+# the Bash tool's stdin stays open, so that `cat` waits forever and the rest of the command never runs.
+# Optional: only active after hooks/settings-snippet-stdin-gate.json is pasted into ~/.claude/settings.json.
+set -uo pipefail
+
+input=$(cat)
+case "$input" in *cat*) ;; *) exit 0 ;; esac
+
+# JSON is passed via env (not stdin) so it doesn't clash with the heredoc program.
+HOOK_INPUT="$input" python3 - <<'PY'
+import json, os, re, shlex, sys
+
+HEREDOC = re.compile(r"<<-?[ \t]*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\1([^\n]*)\n(?:.*?\n)??[ \t]*\2[ \t]*(?=\n|$)", re.S)
+OPENERS = {"{", "if", "for", "while", "until", "case"}
+CLOSERS = {"}", "fi", "done", "esac"}
+
+try:
+    command = json.loads(os.environ["HOOK_INPUT"])["tool_input"]["command"]
+    text = HEREDOC.sub(lambda m: "<< " + m.group(2) + m.group(3), command)
+    text = re.sub(r"^[ \t]*#.*$", "", text.replace("\\\n", " "), flags=re.M)
+    lex = shlex.shlex(text, posix=True, punctuation_chars=";&|()<>\n")
+    lex.whitespace = " \t\r"
+    lex.whitespace_split = True
+    lex.commenters = ""
+    tokens = list(lex)
+except (ValueError, KeyError, TypeError):
+    sys.exit(0)
+
+
+def reads_nothing(words):
+    if not words or words[0].rsplit("/", 1)[-1] != "cat":
+        return False
+    operands = []
+    rest = words[1:]
+    while rest:
+        word = rest.pop(0)
+        if word.startswith("<"):
+            return False
+        if re.fullmatch(r"&?>[>&|]*", word):
+            rest[:1] = []
+        elif not (word.isdigit() and rest and rest[0].startswith(">")):
+            operands.append(word)
+    return all(word.startswith("-") for word in operands)
+
+
+# Inside a group, loop, function, or $(...), stdin may come from outside, so only depth 0 is judged.
+depth, piped, words = 0, False, []
+for token in tokens + ["\n"]:
+    if not re.fullmatch(r"[;&|()\n]+", token):
+        words.append(token)
+        continue
+    if words and words[0] in OPENERS:
+        depth += 1
+    if words and words[0] in CLOSERS:
+        depth = max(0, depth - 1)
+    operator = token.strip("\n")
+    # A background job gets /dev/null as stdin, so it cannot wait.
+    if depth == 0 and not piped and operator != "&" and "(" not in operator and reads_nothing(words):
+        print("Blocked: `cat` here has no file, redirect, or pipe, so it waits for stdin forever and the rest "
+              "of the command never runs. Remove that `cat` and run the command again.", file=sys.stderr)
+        sys.exit(2)
+    depth = max(0, depth + token.count("(") - token.count(")"))
+    if words or operator:
+        piped = operator in ("|", "|&")
+    words = []
+PY
