@@ -13,4 +13,3 @@
 - [x] A malformed payload or an unparsable command passes with exit 0
 - [x] A replay over past transcripts blocks the known hangs, and every other blocked command is read and explained
 - [x] The README describes the setup, and a settings snippet ships with the hook
-

@@ -11,9 +11,10 @@ case "$input" in *cat*) ;; *) exit 0 ;; esac
 HOOK_INPUT="$input" python3 - <<'PY'
 import json, os, re, shlex, sys
 
-HEREDOC = re.compile(r"<<-?[ \t]*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\1([^\n]*)\n(?:.*?\n)??[ \t]*\2[ \t]*(?=\n|$)", re.S)
+HEREDOC = re.compile(r"<<-?[ \t]*(['\"]?)([A-Za-z_][A-Za-z0-9_.-]*)\1([^\n]*)\n(?:.*?\n)??[ \t]*\2[ \t]*(?=\n|$)", re.S)
 OPENERS = {"{", "if", "for", "while", "until", "case"}
 CLOSERS = {"}", "fi", "done", "esac"}
+PREFIXES = {"do", "then", "else", "elif", "!", "time"}
 
 try:
     command = json.loads(os.environ["HOOK_INPUT"])["tool_input"]["command"]
@@ -41,27 +42,43 @@ def reads_nothing(words):
             rest[:1] = []
         elif not (word.isdigit() and rest and rest[0].startswith(">")):
             operands.append(word)
-    return all(word.startswith("-") for word in operands)
+    return all(word.startswith("-") and word not in ("--help", "--version") for word in operands)
 
 
-# Inside a group, loop, function, or $(...), stdin may come from outside, so only depth 0 is judged.
-depth, piped, words = 0, False, []
+def strip_keywords(words):
+    """Drop leading shell keywords; return the command words and the change in block depth."""
+    change = 0
+    while words:
+        if words[0] == "function":
+            return [], change + words.count("{")
+        if words[0] in OPENERS:
+            change += 1
+        elif words[0] in CLOSERS:
+            change -= 1
+        elif words[0] not in PREFIXES:
+            break
+        words = words[1:]
+    return words, change
+
+
+# Inside a block, function, or $(...), stdin may come from outside, so only the top level is judged.
+# Blocks and parentheses count apart, because a `case` pattern closes a parenthesis it never opened.
+blocks, parens, piped, words = 0, 0, False, []
 for token in tokens + ["\n"]:
     if not re.fullmatch(r"[;&|()\n]+", token):
         words.append(token)
         continue
-    if words and words[0] in OPENERS:
-        depth += 1
-    if words and words[0] in CLOSERS:
-        depth = max(0, depth - 1)
     operator = token.strip("\n")
-    # A background job gets /dev/null as stdin, so it cannot wait.
-    if depth == 0 and not piped and operator != "&" and "(" not in operator and reads_nothing(words):
-        print("Blocked: `cat` here has no file, redirect, or pipe, so it waits for stdin forever and the rest "
-              "of the command never runs. Remove that `cat` and run the command again.", file=sys.stderr)
-        sys.exit(2)
-    depth = max(0, depth + token.count("(") - token.count(")"))
     if words or operator:
+        words, change = strip_keywords(words)
+        blocks = max(0, blocks + change)
+        # A background job gets /dev/null as stdin, so it cannot wait.
+        waits = operator != "&" and "(" not in operator and reads_nothing(words)
+        if waits and not piped and blocks == 0 and parens == 0:
+            print("Blocked: `cat` here has no file, redirect, or pipe, so it waits for stdin forever and the rest "
+                  "of the command never runs. Remove that `cat` and run the command again.", file=sys.stderr)
+            sys.exit(2)
         piped = operator in ("|", "|&")
+    parens = max(0, parens + token.count("(") - token.count(")"))
     words = []
 PY

@@ -11,4 +11,3 @@
 - [x] The `feature` route holds the single definition: check, report in one line, stop what is hung, book the next check
 - [x] The booked check does not contradict the route's ban on `Monitor` and polling loops
 - [x] `review-loop` points to that definition for both its reviewer and its batch implementer
-

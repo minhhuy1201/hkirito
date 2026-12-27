@@ -10,4 +10,3 @@
 
 - [x] The implementer's shell rules name the one check, the stdin case, and what to do in it
 - [x] The rules against a second copy and against polling still hold
-
