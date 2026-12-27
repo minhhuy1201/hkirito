@@ -12,7 +12,7 @@ HOOK_INPUT="$input" python3 - <<'PY'
 import json, os, re, shlex, sys
 
 HEREDOC = re.compile(r"<<-?[ \t]*(['\"]?)([A-Za-z_][A-Za-z0-9_.-]*)\1([^\n]*)\n(?:.*?\n)??[ \t]*\2[ \t]*(?=\n|$)", re.S)
-OPENERS = {"{", "if", "for", "while", "until", "case"}
+OPENERS = {"{", "if", "for", "while", "until", "select", "case"}
 CLOSERS = {"}", "fi", "done", "esac"}
 PREFIXES = {"do", "then", "else", "elif", "!", "time"}
 
@@ -45,33 +45,32 @@ def reads_nothing(words):
     return all(word.startswith("-") and word not in ("--help", "--version") for word in operands)
 
 
-def strip_keywords(words):
-    """Drop leading shell keywords; return the command words and the change in block depth."""
-    change = 0
-    while words:
-        if words[0] == "function":
-            return [], change + words.count("{")
-        if words[0] in OPENERS:
-            change += 1
-        elif words[0] in CLOSERS:
-            change -= 1
-        elif words[0] not in PREFIXES:
-            break
-        words = words[1:]
-    return words, change
+def split_keywords(words):
+    """Split off the leading shell keywords; return them and the command words."""
+    for i, word in enumerate(words):
+        if word == "function":
+            return words, []
+        if word not in OPENERS | CLOSERS | PREFIXES:
+            return words[:i], words[i:]
+    return words, []
 
 
 # Inside a block, function, or $(...), stdin may come from outside, so only the top level is judged.
-# Blocks and parentheses count apart, because a `case` pattern closes a parenthesis it never opened.
-blocks, parens, piped, words = 0, 0, False, []
+# A `case` pattern closes a parenthesis it never opened, so `esac` restores the count from before the `case`.
+blocks, parens, before_case, piped, words = 0, 0, [], False, []
 for token in tokens + ["\n"]:
     if not re.fullmatch(r"[;&|()\n]+", token):
         words.append(token)
         continue
     operator = token.strip("\n")
     if words or operator:
-        words, change = strip_keywords(words)
-        blocks = max(0, blocks + change)
+        keywords, words = split_keywords(words)
+        for keyword in keywords:
+            blocks = max(0, blocks + (keyword in OPENERS) - (keyword in CLOSERS))
+            if keyword == "case":
+                before_case.append(parens)
+            elif keyword == "esac" and before_case:
+                parens = before_case.pop()
         # A background job gets /dev/null as stdin, so it cannot wait.
         waits = operator != "&" and "(" not in operator and reads_nothing(words)
         if waits and not piped and blocks == 0 and parens == 0:
