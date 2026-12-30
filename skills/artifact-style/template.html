@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<title>{{Two to four words}}</title>
+<meta name="claude:search" content="{{Two to four plain sentences: what the page is, what a reader does in it, how it looks, other names for it.}}">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#eef1f3);--mut:light-dark(#53606b,#a5b0ba);--line:light-dark(#d5dade,#323b43);--soft:light-dark(#f3f4f5,#1a2026);--bar:light-dark(#c3cbd1,#4a5661);--err:light-dark(#b3261e,#ff9d94);--hi:#ffd84a;--k:#101418;--red:#b3261e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1{font-size:clamp(24px,3vw,32px);line-height:1.12;font-weight:800;margin:0 0 10px;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:clamp(23px,3vw,30px);line-height:1.18;font-weight:800;margin:0 0 8px;letter-spacing:-.01em;text-wrap:balance}
+h3{font-size:18px;line-height:1.3;font-weight:700;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}ul,ol{margin:0;padding-left:20px}li{margin:6px 0}
+a{color:inherit;text-underline-offset:3px}
+code{font-size:14px;overflow-wrap:anywhere}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid light-dark(#101418,#ffd84a);outline-offset:2px}
+.hero :focus-visible{outline-color:var(--k)}
+.mut{color:var(--mut)}.sm{font-size:14px}.bad{color:var(--err);font-weight:700}
+[hidden]{display:none!important}
+/* bands */
+.band{padding-block:clamp(28px,4vw,52px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:auto}
+header.band{padding-block:24px 14px}
+.alt{background:var(--soft)}
+.hero{color-scheme:light;--ink:var(--k);--mut:var(--k);--line:#10141866;--bar:#fff;--err:#8c1d18;background:var(--hi);color:var(--k)}
+/* tabs */
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--ink);padding-inline:max(5vw,16px)}
+.tabs div{max-width:1240px;margin:auto;display:flex;gap:4px;overflow-x:auto}
+.tabs a{flex:none;text-decoration:none;font-weight:700;padding:12px 16px;min-height:48px}
+.tabs a[aria-current=page]{background:var(--hi);color:var(--k)}
+/* steps: black done, solid partly done, dashed not started */
+.steps{list-style:none;padding:0;margin:18px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}
+.steps li{margin:0;padding:14px 16px;border:2px dashed currentColor}
+.steps b{display:block;font-size:19px;line-height:1.25}.steps span{display:block;font-size:15px;line-height:1.4;margin-top:4px}
+.steps .ok{background:var(--k);color:#fff;border:2px solid var(--k)}.steps .mid{background:#fff;color:var(--k);border:2px solid var(--k)}
+/* pass, partial, fail */
+.res{display:grid;gap:16px;margin-top:20px}.res>div{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:4px 20px;align-items:center}
+.res .bar{display:flex;height:40px;border:2px solid var(--k)}.res .bar span{display:flex;align-items:center;padding:0 10px;font-weight:800;min-width:34px}
+.res .g,.key .g::before{background:var(--k);color:#fff}.res .p,.key .p::before{background:#fff;color:var(--k)}.res .b,.key .b::before{background:var(--red);color:#fff}
+.key{display:flex;flex-wrap:wrap;gap:6px 22px;margin:14px 0 0;font-size:15px;font-weight:600}
+.key span::before{content:"";display:inline-block;width:14px;height:14px;margin-right:7px;vertical-align:-2px;border:1px solid currentColor}
+.band:not(.hero) :is(.steps .ok,.res .bar){border-color:var(--ink)}
+/* bars */
+.bars{display:grid;gap:14px;margin-top:16px;max-width:900px}
+.bars>div{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:4px 18px;align-items:center}
+.bars .b{display:flex;align-items:center;gap:10px;font-weight:700}.bars i{height:26px;background:var(--bar);flex:none}.bars .y i{background:var(--hi)}
+.hero .bars i{border:2px solid var(--k)}.hero .bars .y i{background:var(--k)}
+.bars small{font-size:14px;color:var(--mut);grid-column:2}
+/* rows, roles, notes */
+.two{margin-top:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px}
+.row{border-top:1px solid var(--line);padding:14px 0}.row p{margin:0}
+.four{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:20px;margin-top:22px}
+.roles h3{font-size:22px;font-weight:800;border-top:2px solid var(--ink);padding-top:12px}
+.note{background:var(--hi);color:var(--k);padding:14px 18px;max-width:80ch;margin:20px 0 0}.hero .note{background:#fff}
+.more{border-top:1px solid var(--line);margin-top:22px}.more summary{cursor:pointer;font-weight:700;padding:12px 0;min-height:44px}
+/* figures and tables */
+figure{margin:20px 0 0}figcaption{font-size:15px;color:var(--mut);margin-top:10px;max-width:72ch}
+.scroll{overflow-x:auto}.scroll svg{display:block;width:100%;min-width:640px;height:auto}svg text{font-family:inherit}
+.pick{fill:var(--hi)}.pick-text{fill:var(--k)}.hero .pick{fill:var(--k)}.hero .pick-text{fill:#fff}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;margin-top:10px}
+th,td{padding:9px 12px 9px 0;text-align:left;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+thead th{border-bottom:2px solid var(--ink)}
+@media(max-width:640px){
+.tabs{position:static}.tabs div{flex-wrap:wrap}.tabs a{padding:10px 12px}
+.two,.res>div,.bars>div{grid-template-columns:minmax(0,1fr)}.bars small{grid-column:1}
+.stack thead{display:none}.stack tr{display:block;border-bottom:1px solid var(--line);padding:10px 0}
+.stack td{display:block;border:0;padding:3px 0}.stack td+td::before{content:attr(data-l);display:block;font-size:13px;color:var(--mut)}.stack td:empty{display:none}}
+</style></head><body>
+
+<header class="band"><div class="in">
+<h1>{{Subject: what it does for the reader}}</h1>
+<p class="sm mut" style="margin:0">{{Who the page is for. What must not be written here. Which numbers are made up.}} Cập nhật {{dd/mm/yyyy}}.</p>
+</div></header>
+
+<!-- Tabs: delete this nav and every data-view on a single-scroll page. Each href points at the first section of its view. -->
+<nav class="tabs" aria-label="Các phần"><div><a href="#hien-trang">Hiện trạng</a><a href="#danh-gia">Đánh giá</a><a href="#ky-thuat">Kỹ thuật</a></div></nav>
+
+<main>
+<!-- Opening band: the conclusion, one picture or .steps, then links to the detail. -->
+<section class="band hero" data-view="hien-trang" id="hien-trang"><div class="in">
+<h2>{{The conclusion, as one sentence}}</h2>
+<p>{{What it means for the reader, in one or two sentences.}}</p>
+<ol class="steps">
+<li class="ok"><b>{{Done step}}</b><span>{{Result}}</span></li>
+<li class="mid"><b>{{Partly done step}}</b><span>{{What works, what does not}}</span></li>
+<li><b>{{Step not started}}</b><span>{{What it waits for}}</span></li>
+</ol>
+</div></section>
+
+<section class="band" data-view="hien-trang" id="dieu-kien"><div class="in">
+<h2>{{How many conditions remain before what}}</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Điều kiện</th><th>Vì sao</th><th>Đang ở đâu</th><th>Cần ai</th></tr></thead><tbody>
+<tr><td><b>{{Condition}}</b></td><td>{{Reason}}</td><td>{{Status}}</td><td>{{Role}}</td></tr>
+</tbody></table></div>
+<p class="note"><b>{{The one thing not to miss:}}</b> {{detail}}</p>
+</div></section>
+
+<section class="band alt" data-view="hien-trang" id="viec"><div class="in">
+<h2>Việc của bạn</h2>
+<div class="four roles">
+<div><h3>{{Role}}</h3><ul><li>{{Action, with a link to its section}}</li></ul></div>
+<div><h3>{{Role}}</h3><ul><li>{{Action}}</li></ul></div>
+</div>
+</div></section>
+
+<section class="band hero" data-view="danh-gia" id="danh-gia"><div class="in">
+<h2>{{The test verdict, as one sentence}}</h2>
+<p>{{Who tested what, when, and how many times.}}</p>
+<div class="res">
+<!-- flex equals the count -->
+<div><b>{{Group}}</b><div class="bar"><span class="g" style="flex:9">9</span><span class="p" style="flex:6">6</span><span class="b" style="flex:2">2</span></div></div>
+</div>
+<p class="key"><span class="g">Đạt</span><span class="p">Đạt một phần</span><span class="b">Sai</span></p>
+</div></section>
+
+<section class="band" data-view="danh-gia" id="so-sanh"><div class="in">
+<h2>{{Which option wins, and by how much}}</h2>
+<!-- width = value / max * 78%; class y marks the chosen or recommended one -->
+<div class="bars">
+<div class="y"><b>{{Option}}</b><span class="b"><i style="width:67%"></i>{{value}}</span><small>{{Cost or caveat}}</small></div>
+<div><b>{{Option}}</b><span class="b"><i style="width:42%"></i>{{value}}</span><small>{{Cost or caveat}}</small></div>
+</div>
+</div></section>
+
+<section class="band alt" data-view="danh-gia" id="gioi-han"><div class="in">
+<h2>Cách thử này chưa chứng minh được gì</h2>
+<div class="two">
+<div class="row"><h3>{{Limit}}</h3><p class="mut">{{Why it matters}}</p></div>
+<div class="row"><h3>{{Limit}}</h3><p class="mut">{{Why it matters}}</p></div>
+</div>
+</div></section>
+
+<section class="band" data-view="ky-thuat" id="ky-thuat"><div class="in">
+<h2>{{The main technical point, as one sentence}}</h2>
+<figure><div class="scroll"><svg viewBox="0 0 960 140" role="img" aria-label="{{What the diagram shows}}" fill="currentColor">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="currentColor"/></marker></defs>
+<g fill="none" stroke="currentColor" stroke-width="2.5"><path d="M262 70H346" marker-end="url(#ar)"/><path d="M612 70H696" marker-end="url(#ar)"/><rect x="10" y="30" width="250" height="80"/><rect x="700" y="30" width="250" height="80"/></g>
+<rect x="350" y="30" width="260" height="80" class="pick"/>
+<g font-size="18" font-weight="800" text-anchor="middle"><text x="135" y="76">{{Input}}</text><text x="480" y="76" class="pick-text">{{Main part}}</text><text x="825" y="76">{{Output}}</text></g>
+</svg></div><figcaption>{{What the reader should take from the diagram.}}</figcaption></figure>
+<details class="more" id="lich-su"><summary>{{Long reference or history}}</summary><p>{{Newest first.}}</p></details>
+</div></section>
+</main>
+
+<script>
+{
+// Phone tables show each column name above its cell.
+const label=()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])'))c.dataset.l=c.closest('table').rows[0].cells[c.cellIndex]?.textContent||''};
+label();
+const tableWatch=new MutationObserver(label);tableWatch.observe(document.body,{childList:true,subtree:true});
+// Hash links open the tab that holds the target, and any details around it.
+const views=[...document.querySelectorAll('[data-view]')],tabs=[...document.querySelectorAll('.tabs a')];
+const show=()=>{
+ const el=document.getElementById(location.hash.slice(1)),v=el?.closest('[data-view]')?.dataset.view||views[0]?.dataset.view;
+ views.forEach(s=>s.hidden=s.dataset.view!==v);
+ tabs.forEach(a=>document.getElementById(a.hash.slice(1))?.dataset.view===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ for(let d=el?.closest('details');d;d=d.parentElement.closest('details'))d.open=true;
+ el?.scrollIntoView({block:'start'});
+};
+addEventListener('hashchange',show);show();
+}
+</script>
+</body></html>
