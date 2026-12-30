@@ -17,6 +17,7 @@ Skills and output styles in this repo are copied from, or adapted from, the proj
 - Synced at commit `dc4eb4d`: the mock drift anti-pattern in `tdd` (`5bcbaba`) and "every fact looked up" in the done condition of `grilling` (`1fffdf0`) (both copied). Reviewed up to `dc4eb4d` and not taken: the Decisions-so-far wording in `wayfinder` (`8497ce4`; the file-based step in hkirito already says the same), the commit-an-ADR-with-its-code rule in `domain-modeling` (`acb2bcf`, reverted upstream in `de544d8`), and the `ask-matt`, `setup-matt-pocock-skills`, and in-progress `setup-ts-deep-modules` changes
 - Synced at commit `0cf239c`: "only cite URLs you have opened this session" in `learn` (`6227b3e`), and `improve-codebase-architecture` names the `codebase-design` skill instead of a slash command (`257dd28`) (both copied). Reviewed up to `0cf239c` and not taken: the dropped 400-word cap in `code-review` (`665a2d0`; `review-loop` has no cap), the session-commits wording in `implement` (`830563b`; hkirito has no such skill), the in-progress `chief-of-staff` renamed to `ea` (`4cf254e`; overlaps delegate mode, `retro`, and auto memory), the removed `setup-pre-commit`, and the `setup-matt-pocock-skills` change
 - Synced at commit `688f28b`: `wizard/template.sh` asks again for a saved `.env` value it cannot decode instead of wiping it (`349eb10`), and "Qualify generic nouns" in `domain-modeling` (`9ea1c1c`) (both copied); `wayfinder` research tickets always block a grilling ticket (`58a9c78`), and its map is not done until Not yet specified is empty (`61703f8`) (both merged by hand into the file-based version). Reviewed up to `688f28b` and not taken: the GitLab template change in `setup-matt-pocock-skills` (`6634aff`) and the docs links (`688f28b`)
+- Synced at commit `558baad`: `improve-codebase-architecture` renders its report's Mermaid diagrams at the default security level, strict (`7abba51`, copied). Reviewed up to `558baad` and not taken: `implement` calls `tdd` before changing behaviour (`a4351dd`; hkirito has no `implement` skill, and its routes already call `tdd`), the `grilling` stop-after-summary change (`368d722`, reverted upstream in `5f1b898`), the out-of-scope note on a step before the first `grilling` round (`c00d736`), and the docs links (`558baad`)
 
 ## cursor/plugins, pstack
 
@@ -32,6 +33,7 @@ Skills and output styles in this repo are copied from, or adapted from, the proj
 - Ideas from `ab1f702`: restate the goal (`poteto-mode`) in `kirito-mode`, must-fix needs evidence (Autopilot playbooks) in `review-loop`, write the decision before measuring (`principle-explain-the-number`) in the `bug` route
 - Ported at commit `aa9d1dfe`: `no-prose` (MIT), rewritten in own words with `principle-encode-lessons-in-structure`. Steps 1, 2, and 4 are kept; step 2 defers to `correct` for the level order. The blinded multi-model ablation (step 3) is replaced by one paragraph on a same-model with/without check graded by tests, because hkirito has no `arena` skill.
 - Checked at commit `3f7f415a`: no `pstack/` changes since `aa9d1dfe`.
+- Checked at commit `af458a9b`: no `pstack/` changes since `3f7f415a`.
 
 ## tt-a1i/archify
 
