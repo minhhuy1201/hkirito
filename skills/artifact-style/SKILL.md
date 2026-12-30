@@ -43,7 +43,7 @@ Copy `template.html` to a working file and replace every `{{...}}`. Delete the b
 
 **Colour carries meaning**
 
-- Yellow: the opening band, the active tab, the chosen or recommended option, and one `.note` per section at most.
+- Yellow: the opening band, the active tab, the chosen or recommended option, and one `.note` per section at most. Inside the yellow band the CSS turns the chosen bar and the SVG `.pick` shape black, and the `.note` white.
 - Black: done. White with a solid border: partly done. Dashed border: not started.
 - Red: an error, a failure or a blocker, never decoration.
 - Bands alternate white and `.alt`. Each tab opens with at most one yellow band.
@@ -60,7 +60,7 @@ Copy `template.html` to a working file and replace every `{{...}}`. Delete the b
 | Short points with a title | `.two` with `.row` |
 | The one thing not to miss | `.note` |
 | Long reference, history, full lists | `details.more` |
-| Flow or architecture | `figure` with inline SVG inside `.scroll` |
+| Flow or architecture | `figure` with inline SVG inside `.scroll`; `.pick` and `.pick-text` mark the main part |
 
 Show a fact as a block or as prose, not both. Votes, sign-ups and other shared state need the server's `describe_capabilities` first.
 
