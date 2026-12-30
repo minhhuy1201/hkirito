@@ -5,15 +5,18 @@ import {
   COMMAND_USAGE,
   CliExit,
   cliConsole,
+  cliCwd,
   fail,
-  rejectCliArgument,
   reportArtifactArgumentFailure,
+  runNodeStage,
   usage,
   withCliContext,
 } from './runtime.mjs';
 import { commandCompare } from './compare-command.mjs';
 import { commandDeliver } from './delivery-command.mjs';
-import { commandCheck, commandExport, commandPatch, commandPreview, commandRender, commandValidate } from './artifact-commands.mjs';
+import * as deliveryCapabilities from './delivery-capabilities.mjs';
+import { commandExport } from './export-command.mjs';
+import { commandCheck, commandPatch, commandPreview, commandRender, commandValidate } from './artifact-commands.mjs';
 import { commandBrowserCheck, commandVisualCheck } from './browser-evidence.mjs';
 import { commandFinalize } from './finalize-command.mjs';
 import { commandBrands, commandDemo, commandExamples, commandGuide, commandMigrate } from './maintenance-commands.mjs';
@@ -49,6 +52,8 @@ function makeContext(argv, context, capture) {
     cwd: context.cwd || process.cwd(),
     exitCode: 0,
     subprocess: context.subprocess,
+    signal: context.signal,
+    timeout: context.timeout,
     console: context.console || console,
   };
   for (const name of Object.keys(state.env)) {
@@ -69,17 +74,6 @@ function resultFor({ state, output }) {
     status: state.exitCode,
     ...(output ? output() : { stdout: '', stderr: '' }),
   };
-}
-
-function rejectUnsupportedInspect(args) {
-  if (args[0] === 'architecture') return;
-  rejectCliArgument('inspect is currently supported for architecture diagrams only.', {
-    code: 'cli/unsupported-option',
-    subject: { command: 'inspect', type: args[0] },
-    supportedFixes: ['use an architecture diagram', args[0] === 'explainer'
-      ? 'use validate explainer <input> --json to validate an explainer document'
-      : 'use validate <type> <input.json> --layout-json for other diagram types'],
-  });
 }
 
 async function executeCommand(command, args) {
@@ -103,7 +97,7 @@ async function executeCommand(command, args) {
       await commandCompare(args);
       return;
     case 'deliver':
-      await commandDeliver(args);
+      await commandDeliver(args, { capabilities: deliveryCapabilities });
       return;
     case 'patch':
       await commandPatch(args, cliPath);
@@ -118,14 +112,18 @@ async function executeCommand(command, args) {
       await commandValidate(args);
       return;
     case 'export-svg':
+      await commandExport(args);
+      return;
     case 'export-excalidraw':
-      await commandExport(command, args);
+      await commandExport(args, async options => {
+        const { exportExcalidrawArtifact } = await import('../../renderers/shared/excalidraw-export.mjs');
+        return exportExcalidrawArtifact(options);
+      });
       return;
     case 'migrate':
       await commandMigrate(args);
       return;
     case 'inspect':
-      rejectUnsupportedInspect(args);
       await commandValidate([...args, '--layout-json'], { command: 'inspect' });
       return;
     case 'check':
@@ -144,7 +142,7 @@ async function executeCommand(command, args) {
       await commandBrands(args);
       return;
     case 'examples':
-      commandExamples(args);
+      await commandExamples(args);
       return;
     case 'doctor': {
       const unknown = args.find((arg) => arg.startsWith('--'));
@@ -161,7 +159,9 @@ async function executeCommand(command, args) {
 }
 
 function operationFor(command, args, context) {
-  return { kind: 'operation', execute: () => runCli([command, ...args], { env: { ...context.env }, cwd: context.cwd }) };
+  return { kind: 'operation', execute: () => runCli([command, ...args], {
+    env: { ...context.env }, cwd: context.cwd, signal: context.signal, timeout: context.timeout,
+  }) };
 }
 
 async function dispatchPrepared(command, args, context) {
@@ -177,7 +177,7 @@ async function dispatchPrepared(command, args, context) {
       cliConsole().log(usage());
       return;
     case 'guide':
-      await commandGuide(args, { prepare: true });
+      await commandGuide(args);
       return;
     case 'check':
       if (await commandCheck(args, { prepare: true })) return operationFor(command, args, context);
@@ -189,14 +189,13 @@ async function dispatchPrepared(command, args, context) {
       if (await commandCompare(args, { prepare: true })) return operationFor(command, args, context);
       return;
     case 'deliver':
-      if (await commandDeliver(args, { prepare: true })) return operationFor(command, args, context);
+      if (await commandDeliver(args, { prepare: true, capabilities: deliveryCapabilities })) return operationFor(command, args, context);
       return;
     case 'inspect':
-      rejectUnsupportedInspect(args);
       if (await commandValidate([...args, '--layout-json'], { command: 'inspect', prepare: true })) return operationFor(command, args, context);
       return;
     case 'examples':
-      if (commandExamples(args, { prepare: true })) return operationFor(command, args, context);
+      if (await commandExamples(args, { prepare: true })) return operationFor(command, args, context);
       return;
     case 'doctor': {
       const unknown = args.find((arg) => arg.startsWith('--'));

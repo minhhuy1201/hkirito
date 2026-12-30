@@ -50,9 +50,9 @@ fact has supporting source evidence.
    For a file or database edge, the source must identify its actual reader or
    writer; a responsibility statement such as “maintains tasks” does not prove
    direct I/O. Keep these facts with the source locations while reading, without
-   a separate planning artifact. Choose which distinctions need separate
-   nodes using [Composition and meaning](authoring-defaults.md#composition-and-meaning);
-   discovering an implementation role does not automatically add it to the overview.
+   a separate planning artifact. Use the draft guide's **Composition and meaning**
+   section to decide which roles need separate nodes. An implementation role
+   need not appear in the overview.
    A configured provider, an injected adapter, a local stub, and a durable
    service are different claims; label the one the source supports.
    Check where messages are queued and consumed before drawing a separate
@@ -136,7 +136,7 @@ repository root; a leading `./` and one trailing `/` are normalized, while
 internal dot/parent segments remain forbidden. Use a file and inspected lines
 for behavioral claims. A Timeline event cites a file at the pinned revision that records
 it, such as a changelog entry, and takes its time from a tag or commit in that
-history, or noon local time for a date-only record. A tag or commit outside
+history, or noon UTC (`T12:00:00Z`) for a date-only record. A tag or commit outside
 that history is not citable. Say either in a card. A Waterfall without a
 recorded trace uses `meta.evidence: "illustrative"` and keeps its durations
 labelled as such; do not run the project only to time it.
@@ -169,29 +169,28 @@ input and review the resulting diagram after the next complete finalize.
 
 ## Choose an example by structure
 
-Select the main example in the [Type router](../SKILL.md#type-router) before
-loading its content, using the request and repository metadata already needed
-for source inspection. Selection fits the existing read batch and needs no extra
-message, command, or repository-wide scan. For mixed or unclear tasks, use the
-requested responsibilities and entry points as they become known in normal
-inspection; keep their actual roles. Read another example when a necessary
-capability remains unexplained. Examples teach shape, not facts: a library need
-not acquire filesystem nodes, and finished showcases still follow the
-first-draft automatic-routing rule.
+Use the example in `guide --draft <type>` for field shapes. If you need the
+[raw files](../SKILL.md#native-diagram-authoring), choose the example in the
+[Type router](../SKILL.md#type-router) that matches the request and inspected
+entry points. Keep the repository's actual roles and start with automatic
+routing. A library need not acquire filesystem nodes from an example.
 
 ## Author from evidence
 
-For full native authoring, use the mode's complete JSON shape, including repository identity,
-components, and connections; every repository-backed component needs supporting source
-references, while boundaries or cards are added only when they
-answer a real reader question. Let automatic routes and automatic
+For full native JSON passed to `finalize`, preserve supplied geometry. Otherwise
+start Architecture with `layout.mode: "grid"` and integer `row` and `col` on each
+component. For Workflow v2 give each node an explicit `lane` and `col` and omit `layout`.
+Supply `y` on every Sequence message.
+
+Include repository identity, the mode's primary elements and their relationships.
+Give each primary element supporting source references. Add boundaries or cards
+when they answer a real reader question. Let automatic routes and automatic
 viewBox sizing work first. Keep the primary path readable, put exception paths
 beside their owner, and leave filesystem stores outside a control boundary when
 the source shows a separate responsibility.
 
-Follow [Evidence and schema](authoring-defaults.md#evidence-and-schema) for
-field checks. For `meta.repository`, `sources` and `citations`, inspect the `repository`
-and `sourceReferences` definitions in [common.schema.json](../schemas/common.schema.json).
+For `meta.repository`, `sources` and `citations`, check `guide --draft <type> --json` for the
+`repository` and `sourceReferences` definitions.
 Use repository-relative `path`, `line` and optional `end_line` for code evidence.
 
 Attribute file I/O to the code that reads or writes the file. A pure in-memory

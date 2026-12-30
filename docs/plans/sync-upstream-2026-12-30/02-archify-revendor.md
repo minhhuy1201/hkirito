@@ -25,12 +25,12 @@ Do not install, fetch, or run any package or tool not already in the project (uv
 
 **Model:** sonnet - many files and patch points, no data migration
 
-**Status:** todo
+**Status:** done
 
-- [ ] `skills/archify` matches upstream `archify/` at `v3.5.1` except for the removed parts named above, the other removals listed in `THIRD_PARTY.md`, and the hkirito patches
-- [ ] The update check is always off without reading the environment, and remote brand capture returns unavailable
-- [ ] `start`, `code-analysis`, `pr`, `draft`, `build`, `changes`, and `mcp` exit with "Unknown command" and are absent from the CLI help; `guide --draft` and `inspect <type> <input.json>` still work
-- [ ] No kept module imports a removed file, no conflict marker remains, every `.mjs` passes `node --check`, and `doctor` passes
-- [ ] Every example renders and passes `check`, including the new `deployment-grid` example, which v3.4.0 rejects
-- [ ] The example JSON files from the current v3.4.0 copy still render with the new CLI
-- [ ] One example of each type passes `finalize` with a real local browser
+- [x] `skills/archify` matches upstream `archify/` at `v3.5.1` except for the removed parts named above, the other removals listed in `THIRD_PARTY.md`, and the hkirito patches
+- [x] The update check is always off without reading the environment, and remote brand capture returns unavailable
+- [x] `start`, `code-analysis`, `pr`, `draft`, `build`, `changes`, and `mcp` exit with "Unknown command" and are absent from the CLI help; `guide --draft` and `inspect <type> <input.json>` still work
+- [x] No kept module imports a removed file, no conflict marker remains, every `.mjs` passes `node --check`, and `doctor` passes
+- [x] Every example renders and passes `check`, including the new `deployment-grid` example, which v3.4.0 rejects
+- [x] The example JSON files from the current v3.4.0 copy still render with the new CLI
+- [x] One example of each type passes `finalize` with a real local browser

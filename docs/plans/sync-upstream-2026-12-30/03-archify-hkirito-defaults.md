@@ -19,11 +19,11 @@ Do not install, fetch, or run any package or tool not already in the project (uv
 
 **Model:** sonnet - changes defaults in code and docs
 
-**Status:** todo
+**Status:** done
 
-- [ ] With `feedback_links` unset, a native HTML page, an Explainer, an exported SVG, a Story stage, a Story SVG, and a PPTX contain no visible upstream link, credit, or generator metadata. Check the PPTX by unzipping it. License notices stay
-- [ ] With `feedback_links: true`, the page footer and the Explainer links show
-- [ ] `SKILL.md` stays user-invoked only, the Explainer is on-demand only, and neither it nor `references/` names a removed command, module, or reference file
-- [ ] The guidance on explicit `row`/`col` grids for new Architecture diagrams and `lane`/`col` for new Workflow diagrams is kept
-- [ ] No relative link in `SKILL.md` or `references/` is dead
-- [ ] The archify section of `THIRD_PARTY.md` names the v3.5.1 commit and lists every removal and patch from tickets 02 and 03. It says whether `flow-map` needs a port: for v3.5.0 it did not, because `references/repository-authoring.md` changed mostly in CLI and layout guidance
+- [x] With `feedback_links` unset, a native HTML page, an Explainer, an exported SVG, a Story stage, a Story SVG, and a PPTX contain no visible upstream link, credit, or generator metadata. Check the PPTX by unzipping it. License notices stay
+- [x] With `feedback_links: true`, the page footer and the Explainer links show
+- [x] `SKILL.md` stays user-invoked only, the Explainer is on-demand only, and neither it nor `references/` names a removed command, module, or reference file
+- [x] The guidance on explicit `row`/`col` grids for new Architecture diagrams and `lane`/`col` for new Workflow diagrams is kept
+- [x] No relative link in `SKILL.md` or `references/` is dead
+- [x] The archify section of `THIRD_PARTY.md` names the v3.5.1 commit and lists every removal and patch from tickets 02 and 03. It says whether `flow-map` needs a port: for v3.5.0 it did not, because `references/repository-authoring.md` changed mostly in CLI and layout guidance
