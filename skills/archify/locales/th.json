@@ -424,7 +424,7 @@
   "viewer.common.close": "ปิด",
   "viewer.common.pause": "พัก",
   "viewer.common.replay": "เล่นซ้ำ",
-  "diagram.description.erd": "ไดอะแกรมความสัมพันธ์เอนทิตี (ERD) ",
+  "diagram.description.erd": "ไดอะแกรมความสัมพันธ์เอนทิตี (ERD)",
   "node.context.erd": "เอนทิตี",
   "legend.erd.pk": "Primary key",
   "legend.erd.fk": "Foreign key",

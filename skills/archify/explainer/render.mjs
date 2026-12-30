@@ -11,7 +11,6 @@ import { EXPLAINER_READER_WORDS, explainerLocaleKey, packPageBundle, renderExpla
 
 const css = fs.readFileSync(new URL('./reader.css', import.meta.url), 'utf8');
 const imageCss = fs.readFileSync(new URL('./image.css', import.meta.url), 'utf8');
-const { version: archifyVersion } = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 const json = value => JSON.stringify(value).replace(/[<>&\u2028\u2029]/g, character => `\\u${character.charCodeAt(0).toString(16).padStart(4, '0')}`);
 const hash = text => createHash('sha256').update(text).digest('hex');
 // Toolbar glyphs, drawn with currentColor so they follow the theme.

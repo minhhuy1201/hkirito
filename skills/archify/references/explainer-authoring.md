@@ -244,8 +244,8 @@ Inline diagrams inherit the page locale unless they set their own. The Explainer
 | `@<diagram type>` | `id`, `title`, `changes` | compact rows above |
 | `@diagram <type>` | `id`, `source`, `title` | none |
 
-`@meta feedback_links=false` hides the feedback and GitHub star links in
-the footer. They are visible by default. When pinning a repository, pair
+`@meta feedback_links=true` shows the feedback and GitHub star links in
+the footer. They are hidden by default. When pinning a repository, pair
 `repo_url` with `repo_revision` in the same `@meta` directive, and include
 optional `repo_provider` (`github`, `gitee` or `gitlab`) and `repo_link_mode`
 (`web` or `local-only`) in that same directive; a separate `@meta` directive
