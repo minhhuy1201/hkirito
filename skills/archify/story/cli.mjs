@@ -788,7 +788,7 @@ function compileStoryStage(bundle, defaultTheme) {
     reducedMotionFallback: false, switchable: true, feedbackLinks: bundle.feedbackLinks,
   }).svg;
   return buildStoryStageHtml({
-    plan: bundle.plan, stageSvg, defaultTheme, preset: bundle.resolvedPreset, styles: bundle.styles,
+    plan: bundle.plan, stageSvg, defaultTheme, preset: bundle.resolvedPreset, styles: bundle.styles, feedbackLinks: bundle.feedbackLinks,
   });
 }
 

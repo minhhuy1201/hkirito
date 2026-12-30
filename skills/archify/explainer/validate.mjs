@@ -80,7 +80,7 @@ export function validateExplainer(document, {sourceMap = {}, inputPath, writingM
     if(!ID.test(value)||value.length>100)fail('id',pointer,component,'IDs require an ASCII letter followed by letters, digits, hyphens or underscores.','id=request-path',panelId);
     if(registry.has(value))fail('duplicate-id',pointer,component,'This identity is already used. Use an explicit distinct ID.','id=request-path-branch',panelId);
     registry.set(value,{pointer,component,panelId});
-    if(registry===targets&&(value.startsWith('explainer-')||READER_IDS.has(value)||(value==='colophon-star-tip'&&document.meta?.feedback_links!==false)))fail('reserved-id',pointer,component,'This identity is reserved for reader controls or generated footnotes.','id=request-path',panelId);
+    if(registry===targets&&(value.startsWith('explainer-')||READER_IDS.has(value)||(value==='colophon-star-tip'&&document.meta?.feedback_links===true)))fail('reserved-id',pointer,component,'This identity is reserved for reader controls or generated footnotes.','id=request-path',panelId);
   }
   for(const [si,source]of document.sources.entries())id(source.id,`/sources/${si}/id`,'source',undefined,sourceIds);
   for(const [pi,panel]of document.panels.entries()) {

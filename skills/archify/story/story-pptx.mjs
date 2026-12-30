@@ -96,10 +96,10 @@ function themeXml(colors, preset) {
   const fonts = '<a:latin typeface="Arial"/><a:ea typeface=""/><a:cs typeface=""/>';
   const fill = '<a:solidFill><a:schemeClr val="phClr"/></a:solidFill>';
   const lines = [1, 2, 3].map(w => `<a:ln w="${emu(w)}">${fill}<a:prstDash val="solid"/></a:ln>`).join('');
-  return `<a:theme ${NS} name="Archify ${preset}"><a:themeElements>
+  return `<a:theme ${NS} name="Story ${preset}"><a:themeElements>
     <a:clrScheme name="${preset}">${entries}</a:clrScheme>
-    <a:fontScheme name="Archify"><a:majorFont>${fonts}</a:majorFont><a:minorFont>${fonts}</a:minorFont></a:fontScheme>
-    <a:fmtScheme name="Archify"><a:fillStyleLst>${fill.repeat(3)}</a:fillStyleLst>
+    <a:fontScheme name="Story"><a:majorFont>${fonts}</a:majorFont><a:minorFont>${fonts}</a:minorFont></a:fontScheme>
+    <a:fmtScheme name="Story"><a:fillStyleLst>${fill.repeat(3)}</a:fillStyleLst>
       <a:lnStyleLst>${lines}</a:lnStyleLst>
       <a:effectStyleLst>${'<a:effectStyle><a:effectLst/></a:effectStyle>'.repeat(3)}</a:effectStyleLst>
       <a:bgFillStyleLst>${fill.repeat(3)}</a:bgFillStyleLst>
@@ -749,8 +749,8 @@ function drawSlide(plan, shot, diagram, colors, index, count) {
   const shapes = [];
   const add = (name, x, y, width, height, style) =>
     shapes.push(shape(shapes.length + 2, name, { x, y, width, height }, style));
-  const title = shot.title || plan.title || 'Archify Story';
-  const series = plan.title && plan.title !== title ? plan.title : plan.badge || plan.eyebrow || 'ARCHIFY';
+  const title = shot.title || plan.title || 'Story';
+  const series = plan.title && plan.title !== title ? plan.title : plan.badge || plan.eyebrow || '';
   add('Story', 36, 16, 772, 18, { text: paragraph(shorten(series, 90), 11, colors.muted, { bold: true }) });
   add('Slide number', 818, 16, 106, 18, { text: paragraph(`${index + 1} / ${count}`, 12, colors.muted, { align: 'r' }) });
   add('Title', 36, 34, 888, 52, {

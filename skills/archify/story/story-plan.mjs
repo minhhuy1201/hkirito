@@ -71,7 +71,7 @@ export function compileBrief(brief, facts) {
   }
   shots.push({duration: 5, preset: 'resolve', label: '', phase: brief.scenes.length - 1, headline: brief.closingTitle || title,
     caption: outro, nodes: [], edges: [], annotations: []});
-  return {version: 1, defaultMode: 'explain', title, eyebrow: brief.eyebrow || 'ARCHIFY',
+  return {version: 1, defaultMode: 'explain', title, eyebrow: brief.eyebrow || '',
     timing:{camera:1.2}, ...(brief.opening?{opening:brief.opening}:{}), ...(brief.scopeStyle?{scopeStyle:brief.scopeStyle}:{}), ...(brief.accent ? {accent: brief.accent} : {}), ...(brief.motion ? {motion: brief.motion} : {}), phases: brief.scenes.map(scene => ({label: scene.label || scene.title})), shots};
 }
 
