@@ -1,13 +1,14 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ALL_DIAGRAM_TYPES } from '../../renderers/shared/diagram-types.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const skillRoot = path.resolve(__dirname, '..', '..');
 
-export const TYPES = new Set(['architecture', 'workflow', 'sequence', 'dataflow', 'lifecycle', 'erd', 'tree', 'class', 'timeline', 'waterfall', 'explainer']);
+export const TYPES = new Set(ALL_DIAGRAM_TYPES);
 
 function artifactIdentity(artifact) {
   return { sha256: createHash('sha256').update(artifact).digest('hex'), bytes: artifact.byteLength };
@@ -21,15 +22,17 @@ const COMMAND_USAGE = {
     'validate <choreography.json> [--repo-root path] [--quality standard|showcase] [--json]',
     'svg <choreography.json> <output.svg|stem> [--theme both|light|dark] [--preset name] [--still] [--repo-root path] [--json]',
     'stage <choreography.json> <output.html> [--theme light|dark] [--preset name] [--repo-root path] [--json]',
-    'video <choreography.json> <output.mp4|output.webm> [--format mp4|webm] [--fps 30|60] [--theme light|dark] [--preset name] [--repo-root path] [--json]',
+    'video <choreography.json> <output.mp4|output.webm> [--format mp4|webm] [--fps 1..120] [--start seconds] [--seconds duration] [--theme light|dark] [--preset name] [--repo-root path] [--json]',
+    'pptx <story.json|choreography.json> <output.pptx> [--theme light|dark] [--preset name] [--repo-root path] [--json]',
+    'pptx <native.html> <brief.json|plan.json> <output.pptx> [--theme light|dark] [--preset name] [--repo-root path] [--json]',
   ],
   render: '<type> <input.json> [output.html] [--quality standard|showcase] [--repo-root path]',
-  compare: 'architecture <base.json> <head.json> [output.html] [--receipt path] [--json] [--quality standard|showcase] [--repo-root path]',
+  compare: 'architecture <base.json> <head.json> [output.html] [--receipt path] [--no-embed-snapshots] [--json] [--quality standard|showcase] [--repo-root path]',
   deliver: '<type> <input.json> [output.html] [--json] [--open] [--no-update-notice] [--quality standard|showcase] [--repo-root path]',
   patch: 'explainer <artifact.html> <panel-id> <replacement-file> <output.html> [--json] [--quality standard|showcase] [--repo-root path]',
   finalize: '<type> <input.json> <output.html> [--json] [--browser-check] [--no-update-notice] [--receipt path] [--out-dir <dir>] [--quality standard|showcase] [--repo-root path] [--candidate-sha256 hex]',
   preview: '<type> <input.json> [output.html] [--no-open] [--quality standard|showcase] [--repo-root path]',
-  validate: '<type> <input.json> [--json [--with-layout]] [--layout-json] [--quality standard|showcase] [--repo-root path]',
+  validate: '<type> <input.json> [--json [--with-layout]] [--layout-json [--layout-format v1|v2]] [--quality standard|showcase] [--repo-root path]',
   'export-svg': '<type> <input.json> <output.svg|stem> [--theme both|light|dark] [--preset name] [--animate-flow] [--json] [--quality standard|showcase] [--repo-root path]',
   migrate: 'workflow <old.json> <new.json> --to-schema 2 [--output portable.html] [--json] [--repo-root path]',
   inspect: '<type> <input.json>',
@@ -133,21 +136,148 @@ function rendererPath(type) {
 // is 1 MiB, which is below what a dense diagram's checker receipt reaches.
 const DEFAULT_MAX_BUFFER = 64 * 1024 * 1024;
 
-function runNode(args, options = {}) {
-  const result = spawnSync(process.execPath, args, {
+// Keep the event loop responsive to the caller's shutdown signal while a
+// renderer runs. Stages stay in the CLI's POSIX process group so job-control
+// signals (e.g. `kill -KILL %1`) and supervisors (MCP, preview) reap the whole
+// tree atomically, while catchable signals/timeouts reap tracked descendants.
+const shutdownSignals = ['SIGINT', 'SIGTERM', 'SIGHUP'];
+
+function collectDescendants(rootPid, target = new Set()) {
+  if (!rootPid || process.platform === 'win32') return target;
+  target.add(rootPid);
+  const result = spawnSync('ps', ['-e', '-o', 'pid=', '-o', 'ppid='], {
+    encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 2000,
+  });
+  if (result.status !== 0 || !result.stdout) return target;
+  const childrenByParent = new Map();
+  for (const line of result.stdout.split('\n')) {
+    const match = line.trim().match(/^(\d+)\s+(\d+)$/);
+    if (!match) continue;
+    const pid = Number(match[1]);
+    const ppid = Number(match[2]);
+    if (!childrenByParent.has(ppid)) childrenByParent.set(ppid, []);
+    childrenByParent.get(ppid).push(pid);
+  }
+  const visited = new Set([rootPid]);
+  const queue = [rootPid];
+  while (queue.length) {
+    const current = queue.shift();
+    for (const next of childrenByParent.get(current) || []) {
+      if (visited.has(next)) continue;
+      visited.add(next);
+      target.add(next);
+      queue.push(next);
+    }
+  }
+  return target;
+}
+
+function signalPid(pid, signal) {
+  try { process.kill(pid, signal); } catch {}
+}
+
+function killTree(child, signal, trackedPids = null) {
+  if (!child.pid) return;
+  if (process.platform === 'win32') {
+    const killed = spawnSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], {
+      stdio: 'ignore', windowsHide: true, timeout: 5000,
+    });
+    if (killed.status !== 0) child.kill('SIGKILL');
+    return;
+  }
+  const pids = trackedPids || new Set();
+  const childAlive = child.exitCode === null && child.signalCode === null;
+  if (childAlive) collectDescendants(child.pid, pids);
+  // Signal leaves before parents so a dying stage cannot reparent grandchildren
+  // out of the snapshot before they receive the signal.
+  for (const pid of [...pids].reverse()) {
+    if (pid === child.pid && !childAlive) continue;
+    signalPid(pid, signal);
+  }
+}
+
+function childConfig(options) {
+  return {
     cwd: options.cwd || cliCwd(),
-    encoding: 'utf8',
     stdio: options.stdio || 'inherit',
     maxBuffer: options.maxBuffer ?? DEFAULT_MAX_BUFFER,
-    env: options.env ? { ...cliEnv(), ...options.env } : cliEnv(),
-  });
-  // spawnSync can report a system failure after a child has exited zero. A
-  // truncated renderer or checker result is never a successful invocation.
+    env: mergeStageEnv(cliEnv(), options.env),
+  };
+}
+
+// A truncated receipt cannot be successful even if the child exited zero.
+function checkedResult(result) {
   if (result.error && result.status === 0) {
     result.archifyRawStatus = result.status;
     result.status = 1;
   }
   return result;
+}
+
+// The Action mirror consumes this result synchronously, as do wrappers
+// that intercept spawnSync. Ordinary CLI invocations use runNodeStage.
+function runNode(args, options = {}) {
+  return checkedResult(spawnSync(process.execPath, args, {
+    ...childConfig(options), encoding: 'utf8', timeout: options.timeout,
+  }));
+}
+
+export async function runNodeStage(args, options = {}) {
+  const { signal = cliContext()?.signal, timeout = cliContext()?.timeout } = options;
+  const failure = code => Object.assign(new Error(`spawn ${process.execPath} ${code}`), { code });
+  if (signal?.aborted) return { status: 1, error: failure('ABORT_ERR'), stdout: '', stderr: '' };
+
+  if (spawnSync.name !== 'spawnSync') return runNode(args, { ...options, timeout });
+  const config = childConfig(options);
+  // Keep stages inside the caller's POSIX process group so job-control kills
+  // (`kill -KILL %1`) and supervisors (MCP, preview) reach the whole tree, while
+  // trackedPids ensures catchable signals and timeouts also reap grandchildren.
+  const trackedPids = process.platform === 'win32' ? null : new Set();
+  const child = spawn(process.execPath, args, { ...config, detached: false });
+  const output = { stdout: [], stderr: [] };
+  let error;
+  let escalation;
+  let shutdown;
+  const forceStop = () => killTree(child, 'SIGKILL', trackedPids);
+  function stop(code) {
+    if (error) return;
+    error = failure(code);
+    killTree(child, 'SIGTERM', trackedPids);
+    if (process.platform !== 'win32') escalation = setTimeout(forceStop, 500);
+  }
+  const abort = () => stop('ABORT_ERR');
+  const interrupt = name => {
+    shutdown ??= name;
+    abort();
+  };
+  const timer = timeout > 0 ? setTimeout(() => stop('ETIMEDOUT'), timeout) : undefined;
+  signal?.addEventListener('abort', abort, { once: true });
+  for (const name of shutdownSignals) process.on(name, interrupt);
+  process.on('exit', forceStop);
+
+  let bytes = 0;
+  child.stdin?.end();
+  for (const name of ['stdout', 'stderr']) {
+    child[name]?.on('data', chunk => {
+      if (error) return;
+      bytes += chunk.length;
+      output[name].push(chunk);
+      if (bytes > config.maxBuffer) stop('ENOBUFS');
+    });
+  }
+  child.on('error', cause => { error ??= cause; });
+  const result = await new Promise(resolve => child.once('close', (status, signal) => resolve({ status, signal })));
+  clearTimeout(timer);
+  clearTimeout(escalation);
+  // The leader can exit on TERM while a grandchild with closed pipes ignores it.
+  if (escalation) forceStop();
+  signal?.removeEventListener('abort', abort);
+  for (const name of shutdownSignals) process.off(name, interrupt);
+  process.off('exit', forceStop);
+  if (shutdown && !process.listenerCount(shutdown)) process.kill(process.pid, shutdown);
+  if (error) result.error = error;
+  for (const name of ['stdout', 'stderr']) result[name] = Buffer.concat(output[name]).toString('utf8');
+  return checkedResult(result);
 }
 
 function mergeStageEnv(base, overrides) {
@@ -166,23 +296,24 @@ export async function runArtifactStage(args, options = {}) {
   const env = mergeStageEnv(cliEnv(), options.env);
   const cwd = options.cwd || cliCwd();
   // An imported CLI may be hosted by a wrapper that intercepts child processes.
-  if (cliContext()?.subprocess || spawnSync.name !== 'spawnSync'
+  if (options.signal || options.timeout || cliContext()?.signal || cliContext()?.timeout
+      || cliContext()?.subprocess || spawnSync.name !== 'spawnSync'
       || (options.maxBuffer !== undefined && options.maxBuffer !== DEFAULT_MAX_BUFFER)) {
-    return runNode(args, options);
+    return runNodeStage(args, options);
   }
   let stages;
   try {
     stages = await import('../../renderers/shared/artifact-stages.mjs');
   } catch (error) {
     if (error.code !== 'ERR_MODULE_NOT_FOUND') throw error;
-    return runNode(args, options);
+    return runNodeStage(args, options);
   }
-  if (!stages.canInlineStage(args[0], env)) return runNode(args, options);
+  if (!stages.canInlineStage(args[0], env)) return runNodeStage(args, options);
   const piped = options.stdio === 'pipe';
   const result = await stages.runInlineStage(args, {
     env, cwd, maxBuffer: piped ? options.maxBuffer ?? DEFAULT_MAX_BUFFER : undefined,
   });
-  if (!result) return runNode(args, options);
+  if (!result) return runNodeStage(args, options);
   if (!piped) {
     if (result.stderr) cliStderr().write(result.stderr);
     if (result.stdout) cliStdout().write(result.stdout);
@@ -339,18 +470,6 @@ function extractExplainerWritingArgs(args) {
   return {rest,writingMode};
 }
 
-async function prepareExplainerInput(specification, inputPath, options = {}) {
-  const runtime = await import('../../explainer/prepare.mjs');
-  const text = specification.toString('utf8');
-  if (!Buffer.from(text).equals(specification)) {
-    const message='Explainer draft must contain valid UTF-8 bytes.';
-    throw Object.assign(new Error(message),{archifyDiagnostics:[diagnostic({code:'explainer/source-encoding',message,subject:{input:inputPath,line:1,component:'document'},evidence:{reason:'invalid-utf8',example:'Save the original draft as UTF-8 text.'},supportedFixes:['Save the original draft as UTF-8 text.']})]});
-  }
-  return cliEnv().ARCHIFY_EXPLAINER_PREPARED
-    ? runtime.readPreparedBundle(cliEnv().ARCHIFY_EXPLAINER_PREPARED, text, inputPath, { quality: options.quality, writingMode: options.writingMode || 'warn' })
-    : runtime.prepareExplainer(text, { ...options, inputPath });
-}
-
 function rendererEnv(quality, repoRoot, diagnosticJson = false) {
   return {
     ...(quality ? { ARCHIFY_QUALITY_PROFILE: quality } : {}),
@@ -466,8 +585,30 @@ const COMPOSITION_FIXES = {
   'composition/short-interior-segment': ['if authored via/route/channelX/channelY controls exist and are not required by the user, remove them to let the renderer re-plan; otherwise preserve that intent and move the route/channel/via point so every interior turn has at least 16px'],
 };
 
-function checkerDiagnostics(checker) {
+const ZERO_PIXEL_WORKFLOW_FIXES = {
+  'composition/proper-crossing': ['order independent branches consistently across lanes so their edges do not cross (keep normal steps out of exception lanes)'],
+  'composition/ambiguous-corridor': ['separate unrelated handoffs into different columns or reorder independent steps within their lanes'],
+};
+
+function isZeroPixelWorkflow(type, specification) {
+  if (type !== 'workflow' || !specification) return false;
+  try {
+    const doc = typeof specification === 'string' || Buffer.isBuffer(specification)
+      ? JSON.parse(specification.toString('utf8'))
+      : specification;
+    return Array.isArray(doc?.edges) && !doc.edges.some(edge => (
+      Array.isArray(edge?.via)
+      || edge?.channelX !== undefined
+      || edge?.channelY !== undefined
+    ));
+  } catch {
+    return false;
+  }
+}
+
+function checkerDiagnostics(checker, { type, specification } = {}) {
   if (checker?.family === 'explainer' && checker.diagnostics?.some(entry => entry.severity === 'error')) return checker.diagnostics.filter(entry => entry.severity === 'error').map(entry => diagnostic(entry));
+  const zeroPixelWorkflow = isZeroPixelWorkflow(type, specification);
   const diagnostics = [];
   for (const issue of checker?.composition?.issues || []) {
     if (issue.severity !== 'error') continue;
@@ -478,7 +619,7 @@ function checkerDiagnostics(checker) {
       message: `Final artifact failed ${code}.`,
       subject: relationship ? { relationship } : { check: 'composition', ...(nodeId ? { nodeId } : {}) },
       evidence,
-      supportedFixes: compositionFixes(issue),
+      supportedFixes: compositionFixes(issue, { zeroPixelWorkflow }),
     }));
   }
   for (const check of checker?.checks || []) {
@@ -513,9 +654,10 @@ function checkerDiagnostics(checker) {
   })];
 }
 
-function compositionFixes(issue) {
+function compositionFixes(issue, { zeroPixelWorkflow = false } = {}) {
   if (issue.code === 'composition/viewport-height') return [String(issue.detail || '').replace(/^\[[^\]]+\]\s*/, '')];
   if (issue.code === 'composition/crossing-analysis-budget') return issue.supportedFixes || [];
+  if (zeroPixelWorkflow && Object.hasOwn(ZERO_PIXEL_WORKFLOW_FIXES, issue.code)) return ZERO_PIXEL_WORKFLOW_FIXES[issue.code];
   if (issue.code !== 'composition/desktop-readability') return COMPOSITION_FIXES[issue.code] || [];
   const sourceFontPx = Number(issue.sourceFontPx);
   const actualBudgetPx = Number(issue.availableDiagramWidth);
@@ -625,4 +767,4 @@ function engineeringProfileFromArtifact(artifact) {
   return match ? match[1] : null;
 }
 
-export { COMMAND_USAGE, usage, fail, rejectCliArgument, rendererPath, runNode, artifactCheckMaxBuffer, checkerOutputLimitDiagnostics, extractQualityArgs, extractRepoRootArgs, extractOutDirArgs, extractExplainerWritingArgs, prepareExplainerInput, rendererEnv, diagnostic, inputDiagnostic, rendererFailure, rendererWarnings, checkerDiagnostics, formatDiagnostics, exitFrom, reportArtifactFailure, reportArtifactArgumentFailure, specificationLocaleDiagnostics, artifactIdentity, sourceEvidenceFromArtifact, engineeringProfileFromArtifact, CliExit, withCliContext, cliContext, cliConsole, cliStdout, cliStderr, cliEnv, cliCwd, setCliExitCode };
+export { COMMAND_USAGE, usage, fail, rejectCliArgument, rendererPath, runNode, artifactCheckMaxBuffer, checkerOutputLimitDiagnostics, extractQualityArgs, extractRepoRootArgs, extractOutDirArgs, extractExplainerWritingArgs, rendererEnv, diagnostic, inputDiagnostic, rendererFailure, rendererWarnings, checkerDiagnostics, formatDiagnostics, exitFrom, reportArtifactFailure, reportArtifactArgumentFailure, specificationLocaleDiagnostics, artifactIdentity, sourceEvidenceFromArtifact, engineeringProfileFromArtifact, CliExit, withCliContext, cliContext, cliConsole, cliStdout, cliStderr, cliEnv, cliCwd, setCliExitCode };
